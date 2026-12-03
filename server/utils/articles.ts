@@ -5,11 +5,11 @@ import { stripAutomaticEvidenceNote, type PublishedArticle, type SavedArticle } 
 
 const api = anyApi as unknown as typeof generatedApi
 
-export function articleDatabase() {
+export function articleDatabase(options?: { fetch?: typeof globalThis.fetch }) {
   const config = useRuntimeConfig()
   const url = config.contentConvexUrl || config.CONVEX_URL
   if (!url || !config.contentServiceToken) throw createError({ statusCode: 503, statusMessage: 'Article storage is not configured. Your draft has not been saved.' })
-  return { client: new ConvexHttpClient(url), secret: config.contentServiceToken, api }
+  return { client: new ConvexHttpClient(url, options), secret: config.contentServiceToken, api }
 }
 
 export function articleResponse(record: { bodyJson: string; articleId: string; title: string; slug: string; excerpt: string; template: SavedArticle['template']; season: string; gameweek: number | null; sources?: SavedArticle['sources']; version: number; createdAt: number; updatedAt: number; status: SavedArticle['status']; publishedSlug?: string; publishedAt?: number; publishedVersion?: number }): SavedArticle {

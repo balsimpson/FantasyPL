@@ -28,6 +28,12 @@ These are dated observations from this chat, not guarantees about future deploym
 
 No application code, deployment, publication or ranking improvement is established by this document.
 
+## Sitemap reliability, 3 December 2026
+
+- Live baseline: the canonical sitemap recovered with HTTP 200 and 686 URLs, including 677 player profiles and four articles. `robots.txt` advertises that URL. Slow end-to-end requests also affected control routes, so the original timeouts cannot be attributed to the sitemap handler alone. Search Console's latest email separately reported a validation run for 248 crawled-but-not-indexed URLs; this is not a sitemap validation result.
+- Local change: the sitemap shares the existing player bootstrap cache and loads published articles in parallel. A single three-second deadline bounds both sources. A failed cold refresh returns HTTP 503 rather than caching a partial XML response as successful.
+- Hosted verification: pending authorized release. Check HTTP status, complete canonical XML, and a repeat request against the fresh cache. Don't restart Search Console validation on the strength of this change alone.
+
 ## How an implementing agent should work
 
 1. Confirm checkout, remote, branch, dirty files, runtime and target. Preserve unrelated edits. Use npm and Node 24 for application installs/builds. The documentation session found Node 22.23.1 on PATH; locate an existing Node 24 runtime or report its absence before application checks. Do not install a runtime without authorization.
