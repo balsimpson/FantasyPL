@@ -138,6 +138,7 @@ export default defineNuxtConfig({
 	},
 	runtimeConfig: {
 		adminGithubId: "",
+		schedulerMcpToken: "",
 		contentConvexUrl: "",
 		contentServiceToken: "",
 		oauth: { github: { clientId: "", clientSecret: "", redirectURL: "" } },
