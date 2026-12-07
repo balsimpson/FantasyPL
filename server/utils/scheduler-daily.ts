@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { getCachedFplBootstrap } from './fpl-bootstrap'
 import { schedulerApi, schedulerScope, schedulerDatabase } from './scheduler-history'
-import { generateSchedulerCaption, type SchedulerCaptionPlatform } from './scheduler-caption'
+import { formatCaptionCounts, generateSchedulerCaption, type SchedulerCaptionPlatform } from './scheduler-caption'
 import { normalizeInstagramPlayer, type InstagramDraft, type InstagramStatKey } from '../../utils/instagram-templates'
 import { getSchedulerPickPools, type SchedulerPickAngle, type SchedulerPickCandidate } from '../../utils/scheduler-picks'
 
@@ -119,18 +119,22 @@ const captionTask = (platform: SchedulerCaptionPlatform) => `Write one ${platfor
 
 function fallbackCaption(platform: SchedulerCaptionPlatform, draft: InstagramDraft) {
   const facts = draft.players.map(player => {
-    const parts = [player.fullName]
+    const parts = [player.name]
     if (player.stats.now_cost != null) parts.push(`£${(player.stats.now_cost / 10).toFixed(1)}m`)
     if (player.stats.selected_by_percent != null) parts.push(`${player.stats.selected_by_percent.toFixed(1)}% owned`)
     if (player.stats.form != null) parts.push(`form ${player.stats.form.toFixed(1)}`)
     return parts.join(', ')
   }).join(' vs ')
-  const lead = draft.story ? `${draft.story.label}: ${draft.story.evidence}.` : ''
+  const evidence = draft.story?.evidence
+  const lead = evidence && draft.players.length === 1 ? `${draft.players[0]!.name} · ${evidence}` : evidence
+  const caption = formatCaptionCounts(lead || facts)
   if (platform === 'x') {
-    const value = `${lead} ${facts}. #FPL`.replace(/\s+/g, ' ').trim()
-    return value.length <= 270 ? value : `${value.slice(0, 267).replace(/\s+\S*$/, '')}…`
+    const text = caption.replace(/\s+/g, ' ').trim()
+    const maxLength = 235 // Leave space for ' #FPL'.
+    const shortened = text.length <= maxLength ? text : `${text.slice(0, maxLength - 1).replace(/\s+\S*$/, '')}…`
+    return `${shortened} #FPL`
   }
-  return `${lead}\n\n${facts}.\n\n#FPL #FantasyPremierLeague`
+  return `${caption}\n\n#FPL #FantasyPremierLeague`
 }
 
 /**
