@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { DEFAULT_SITE_URL, getPublicSiteOrigin } from "./utils/site-url";
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -41,6 +42,12 @@ export default defineNuxtConfig({
 	// Keep the trimmed data inline; this Nitro version generates an invalid root ISR payload path.
 	experimental: { payloadExtraction: false },
 	nitro: {
+		externals: {
+			external: ["@sparticuz/chromium"],
+			traceInclude: ["chromium.br", "fonts.tar.br", "swiftshader.tar.br", "al2023.tar.br"].map(file =>
+				fileURLToPath(new URL(`./node_modules/@sparticuz/chromium/bin/${file}`, import.meta.url)),
+			),
+		},
 		vercel: {
 			functions: { runtime: "nodejs24.x", maxDuration: 60 },
 		},
@@ -139,6 +146,8 @@ export default defineNuxtConfig({
 	runtimeConfig: {
 		adminGithubId: "",
 		schedulerMcpToken: "",
+		schedulerArtworkOrigin: "",
+		schedulerChromiumPath: "",
 		contentConvexUrl: "",
 		contentServiceToken: "",
 		oauth: { github: { clientId: "", clientSecret: "", redirectURL: "" } },

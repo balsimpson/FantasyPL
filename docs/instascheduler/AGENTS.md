@@ -45,8 +45,11 @@ Browser requests for scheduler history, status, caption generation and submissio
 
 Connect a Streamable HTTP client to `https://www.sportsync.in/mcp` after deployment. Set a dedicated random `NUXT_SCHEDULER_MCP_TOKEN` in the Nuxt server environment and send the same value as an `Authorization: Bearer` header from the client. Leave it unset to disable the endpoint. Keep the Convex service token private to Nuxt and Convex.
 
-- `schedule_buffer_post` takes the two approved captions, the public HTTPS URL of the prepared artwork, and a request UUID. Include the scheduler draft to retain player history and apply player repeat checks. Reuse the UUID if you resend the same request. The tool reserves both posts in Convex for the next available Buffer slot on each channel.
+- `prepare_scheduler_artwork` takes one or two official FPL player codes and an optional A–J design ID from `utils/instagram-designs.ts`. If no design is selected, prefer designs unused in recent Instagram history, then use the least recently used design. The tool renders the same `SchedulerPostArtwork.vue` component as the editor and uploads a 1080 × 1080 PNG. It returns the preview URL, the draft and a token valid for 24 hours. Show the preview for approval before scheduling. This tool does not contact Buffer to create a post.
+- `schedule_buffer_post` takes the two approved captions, the `artworkToken` for the approved PNG, and a request UUID. It uses the player and design from the prepared artwork for history and repeat checks. Reuse the UUID if you resend the same request. The tool reserves both posts in Convex for the next available Buffer slot on each channel.
 - `get_buffer_post_status` takes a `channelId` and `postId` from the scheduling result. Check both posts. `submitting` means Convex is still processing the request. `scheduled` includes the Buffer slot in `dueAt` as Unix milliseconds. For `unknown`, check Buffer before retrying.
+
+The MCP renderer opens the artwork-only page on the configured public site origin. For local or preview checks, set `NUXT_SCHEDULER_ARTWORK_ORIGIN` to the origin under test. Production uses the bundled Linux Chromium. To use a local Chromium-based browser, set `NUXT_SCHEDULER_CHROMIUM_PATH` to its executable.
 
 7 December 2026: local MCP client checks passed for authentication, tool discovery, paired reservation, request replay and per-channel status with mocked providers. Hosted and live Buffer verification remain open.
 

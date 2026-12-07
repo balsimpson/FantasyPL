@@ -1,26 +1,34 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
-import { isError, sendWebResponse, toWebRequest } from 'h3'
+import { isError, sendWebResponse, toWebRequest, type H3Event } from 'h3'
 import { z } from 'zod'
+import { instagramDesigns } from '../../utils/instagram-designs'
 import { getPublicSiteOrigin } from '../../utils/site-url'
+import { prepareSchedulerArtwork, readPreparedArtwork } from '../utils/scheduler-mcp-artwork'
 import { getSchedulerSubmissionStatuses, submitSchedulerPost } from '../utils/scheduler-submission'
 
 const caption = z.string().max(10_000).refine(value => Boolean(value.trim()), 'A caption is required.')
-const draft = z.object({
-  players: z.array(z.object({
-    code: z.number().int().positive().describe('Official FPL player code.'),
-    fullName: z.string().min(1).max(120).optional(),
-    name: z.string().min(1).max(120).optional(),
-  }).passthrough()).min(1).max(5),
-  template: z.enum(['spotlight', 'comparison', 'shortlist', 'fixtures', 'transfers']),
-  design: z.string().min(1).max(40),
-  gameweek: z.number().int().min(1).max(100).nullish(),
-  season: z.string().regex(/^\d{4}\/\d{2}$/).nullish(),
-}).passthrough()
+const [firstDesign, ...otherDesigns] = instagramDesigns
+const artworkDesign = z.enum([firstDesign.id, ...otherDesigns.map(design => design.id)])
 
-function createSchedulerMcp() {
-  const server = new McpServer({ name: 'sportsync-scheduler', version: '1.0.0' })
+function createSchedulerMcp(event: H3Event, secret: string) {
+  const server = new McpServer({ name: 'sportsync-scheduler', version: '2.0.0' })
+
+  server.registerTool('prepare_scheduler_artwork', {
+    description: 'Render a player spotlight or two-player comparison with a built-in InstaScheduler A–J design. Uploads a PNG preview without scheduling anything. Show the preview to the user before scheduling with its artworkToken.',
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    inputSchema: z.object({
+      playerCodes: z.array(z.number().int().positive()).min(1).max(2).describe('One or two official FPL player codes, in display order.'),
+      design: artworkDesign.optional().describe('InstaScheduler design ID. Omit to prefer designs unused in recent Instagram history.'),
+    }).strict(),
+  }, async ({ playerCodes, design }) => {
+    try {
+      return toolResult(await prepareSchedulerArtwork(event, secret, playerCodes, design))
+    } catch (error) {
+      return toolError(error, 'Sportsync could not prepare the selected InstaScheduler artwork. Try again before scheduling.')
+    }
+  })
 
   server.registerTool('schedule_buffer_post', {
     description: 'Queue prepared Instagram and X posts for the next available Buffer slot on each channel. Call only for an approved post. Check each returned postId and channelId with get_buffer_post_status until Buffer confirms it.',
@@ -28,14 +36,14 @@ function createSchedulerMcp() {
     inputSchema: z.object({
       caption: caption.describe('Final Instagram caption.'),
       xCaption: caption.describe('Final X caption.'),
-      imageUrl: z.string().url().max(4096).describe('Public HTTPS URL of the prepared artwork.'),
+      artworkToken: z.string().min(1).max(8192).describe('Token returned by prepare_scheduler_artwork for the approved preview.'),
       requestId: z.string().uuid().describe('Generate one UUID per approved post. Reuse it if the same request has to be sent again.'),
-      draft: draft.optional().describe('Optional Insta Scheduler draft. Include it for player history and repeat checks. Each player needs a fullName or name.'),
       allowRepeat: z.boolean().optional().describe('Set true only when the user approved posting a player who is already queued or was posted this gameweek.'),
     }).strict(),
-  }, async ({ imageUrl, ...post }) => {
+  }, async ({ artworkToken, ...post }) => {
     try {
-      return toolResult(await submitSchedulerPost({ ...post, image_url: imageUrl }))
+      const { imageUrl, draft } = readPreparedArtwork(artworkToken, secret)
+      return toolResult(await submitSchedulerPost({ ...post, image_url: imageUrl, draft }))
     } catch (error) {
       return toolError(error, 'Sportsync could not confirm the request. Check scheduler History before trying again and reuse the same request ID.')
     }
@@ -97,7 +105,7 @@ export default defineEventHandler(async event => {
     throw createError({ statusCode: 405, statusMessage: 'This MCP endpoint accepts POST requests.' })
   }
 
-  const server = createSchedulerMcp()
+  const server = createSchedulerMcp(event, expected)
   const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true })
   try {
     await server.connect(transport)
