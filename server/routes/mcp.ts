@@ -6,20 +6,46 @@ import { z } from 'zod'
 import { instagramDesigns } from '../../utils/instagram-designs'
 import { getPublicSiteOrigin } from '../../utils/site-url'
 import { prepareSchedulerArtwork, readPreparedArtwork } from '../utils/scheduler-mcp-artwork'
+import { checkSchedulerPlayer, suggestSchedulerPlayer } from '../utils/scheduler-mcp-picks'
 import { getSchedulerSubmissionStatuses, submitSchedulerPost } from '../utils/scheduler-submission'
 
 const caption = z.string().max(10_000).refine(value => Boolean(value.trim()), 'A caption is required.')
+const playerCode = z.number().int().positive().describe('Official FPL player code.')
 const [firstDesign, ...otherDesigns] = instagramDesigns
 const artworkDesign = z.enum([firstDesign.id, ...otherDesigns.map(design => design.id)])
 
 function createSchedulerMcp(event: H3Event, secret: string) {
   const server = new McpServer({ name: 'sportsync-scheduler', version: '2.0.0' })
 
+  server.registerTool('suggest_scheduler_player', {
+    description: 'Call this first when starting a new FPL post without a named player. Suggests one eligible player who is not queued or marked as published this gameweek on either Instagram or X. Returns an official FPL player code for prepare_scheduler_artwork, or no player if there is no eligible match. Does not render or schedule a post.',
+    annotations: { readOnlyHint: true, openWorldHint: true },
+    inputSchema: z.object({}).strict(),
+  }, async () => {
+    try {
+      return toolResult(await suggestSchedulerPlayer(event))
+    } catch (error) {
+      return toolError(error, 'Sportsync could not verify player eligibility. Try again before choosing a player.')
+    }
+  })
+
+  server.registerTool('check_scheduler_player', {
+    description: 'Check a specific player before rendering artwork or writing captions. Reports whether the player is queued or was published this gameweek on Instagram and X, and whether they are eligible for a new post. Read-only.',
+    annotations: { readOnlyHint: true, openWorldHint: true },
+    inputSchema: z.object({ playerCode }).strict(),
+  }, async ({ playerCode }) => {
+    try {
+      return toolResult(await checkSchedulerPlayer(event, playerCode))
+    } catch (error) {
+      return toolError(error, 'Sportsync could not verify player eligibility. Try again before preparing the post.')
+    }
+  })
+
   server.registerTool('prepare_scheduler_artwork', {
-    description: 'Render a player spotlight or two-player comparison with a built-in InstaScheduler A–J design. Uploads a PNG preview without scheduling anything. Show the preview to the user before scheduling with its artworkToken.',
+    description: 'Render a player spotlight or two-player comparison with a built-in InstaScheduler A–J design. For a named player, call check_scheduler_player before rendering. If no player was named, call suggest_scheduler_player first. Uploads a PNG preview without scheduling anything. Show the preview to the user before scheduling with its artworkToken.',
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     inputSchema: z.object({
-      playerCodes: z.array(z.number().int().positive()).min(1).max(2).describe('One or two official FPL player codes, in display order.'),
+      playerCodes: z.array(playerCode).min(1).max(2).describe('One or two official FPL player codes, in display order.'),
       design: artworkDesign.optional().describe('InstaScheduler design ID. Omit to prefer designs unused in recent Instagram history.'),
     }).strict(),
   }, async ({ playerCodes, design }) => {

@@ -5,6 +5,7 @@ import { normalizeInstagramPlayer, type InstagramDraft } from '../../utils/insta
 import { getPublicSiteOrigin } from '../../utils/site-url'
 import { getCachedFplBootstrap } from './fpl-bootstrap'
 import { schedulerApi, schedulerScope } from './scheduler-history'
+import { getSchedulerMcpGameweek } from './scheduler-mcp-picks'
 
 const artworkPath = '/admin/scheduler-artwork'
 const artworkSize = 1080
@@ -42,11 +43,7 @@ async function buildArtworkDraft(event: H3Event, playerCodes: number[], designId
     if (!element) throw createError({ statusCode: 404, statusMessage: `FPL player code ${code} was not found.` })
     return normalizeInstagramPlayer(element, data.teams)
   })
-  const events = data.events as { id: number, deadline_time: string, is_current: boolean, is_next: boolean }[]
-  const gameweek = events.find(week => week.is_current) ?? events.find(week => week.is_next)
-  const deadline = new Date(gameweek?.deadline_time ?? '')
-  const year = deadline.getUTCFullYear() - (deadline.getUTCMonth() < 6 ? 1 : 0)
-  const season = Number.isFinite(year) ? `${year}/${String(year + 1).slice(-2)}` : null
+  const { gameweek, season } = getSchedulerMcpGameweek(data.events)
   const draft: InstagramDraft = {
     design: design.id,
     palette: 'club',
