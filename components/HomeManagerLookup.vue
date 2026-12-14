@@ -1,10 +1,6 @@
 <template>
   <div :role="homepage ? undefined : 'region'" :aria-label="homepage ? undefined : 'Manager lookup'" class="min-w-0">
-    <template v-if="!homepage">
-      <h2 class="text-base font-semibold text-white">Your team and friends</h2>
-      <p class="mt-2 text-sm leading-6 text-stone-300">See your squad, gaps and suggested transfers. Open each manager once to save their team and compare season points here.</p>
-    </template>
-    <form class="w-full" :class="homepage ? undefined : 'mt-4'" novalidate @submit.prevent="submitManagerId">
+    <form class="w-full" novalidate @submit.prevent="submitManagerId">
       <UFormField
         :label="homepage ? 'FPL Team ID' : 'Manager ID'"
         :error="managerError || undefined"
