@@ -18,9 +18,11 @@ const shade = computed(() => props.c.lettering ? (props.c.ink === '#000000' ? '#
         </linearGradient>
       </defs>
       <!-- A halo centred on the head: one heavy ring between two hairlines. -->
-      <circle cx="540" cy="880" r="430" fill="none" :stroke="c.alt" stroke-width="110" />
-      <circle cx="540" cy="880" r="300" fill="none" :stroke="c.alt" stroke-width="3" opacity="0.9" />
-      <circle cx="540" cy="880" r="560" fill="none" :stroke="c.alt" stroke-width="3" opacity="0.9" />
+      <g fill="none" :stroke="c.alt">
+        <circle cx="540" cy="1080" r="430" stroke-width="80" />
+        <circle v-for="n in 10" :key="n" cx="540" cy="1080" :r="260 + n * 32" stroke-width="3" />
+        <circle cx="540" cy="1080" r="502" stroke-width="36" stroke-dasharray="3 14" />
+      </g>
       <rect x="0" y="1400" width="1080" height="1000" :fill="`url(#${id}-shade)`" />
     </svg>
 
@@ -35,6 +37,7 @@ const shade = computed(() => props.c.lettering ? (props.c.ink === '#000000' ? '#
       <rect width="1080" height="2400" :fill="`url(#${id}-wash)`" />
       <circle cx="830" cy="1590" r="440" :fill="c.alt" />
       <circle cx="830" cy="1590" r="470" fill="none" :stroke="c.ink" stroke-width="2" opacity="0.35" />
+      <path d="M72 600H1008M72 614H1008" :stroke="c.muted" stroke-width="2" />
     </svg>
 
     <svg v-else-if="design === 'halftone'" class="absolute inset-0" width="1080" height="2400" viewBox="0 0 1080 2400" aria-hidden="true">
@@ -69,12 +72,17 @@ const shade = computed(() => props.c.lettering ? (props.c.ink === '#000000' ? '#
       <circle cx="0" cy="0" r="70" :fill="c.alt" opacity="0.5" />
       <circle cx="1080" cy="0" r="70" :fill="c.alt" opacity="0.5" />
       <ellipse cx="540" cy="1010" rx="620" ry="760" :fill="`url(#${id}-pool)`" />
+      <g v-for="side in [0, 1]" :key="side" :transform="`translate(${side ? 1080 : 0} 0) scale(${side ? -1 : 1} 1)`">
+        <path v-for="n in 14" :key="n" :d="`M0 ${n * 19 + 520}L420 ${n * 8 + 990}`" :stroke="c.alt" stroke-width="4" opacity=".45" />
+        <path d="M0 868Q180 940 400 935" :stroke="c.ink" stroke-width="14" stroke-dasharray="8 17" opacity=".7" fill="none" />
+      </g>
     </svg>
 
     <svg v-else-if="design === 'split'" class="absolute left-0 top-0" width="1080" height="2400" viewBox="0 0 1080 2400" aria-hidden="true">
       <!-- One diagonal divides the field; a thin parallel stripe echoes it. -->
       <polygon points="1080,1060 1080,2400 0,2400 0,1760" :fill="c.alt" />
       <polygon points="1080,980 1080,1010 0,1710 0,1680" :fill="c.alt" />
+      <path v-for="n in 12" :key="n" :d="`M0 ${1645-n*16}l430 -279`" :stroke="c.alt" :stroke-width="12-n*.8" />
     </svg>
   </div>
 </template>

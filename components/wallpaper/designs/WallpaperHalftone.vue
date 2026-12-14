@@ -2,6 +2,7 @@
 import { vSchedulerElement } from '~/utils/scheduler-element'
 import { positionName, type WallpaperArtworkModel } from '~/utils/wallpaper'
 import WallpaperPortrait from '~/components/wallpaper/WallpaperPortrait.vue'
+import WallpaperFitText from '../WallpaperFitText.vue'
 import WallpaperClubLogo from '~/components/wallpaper/WallpaperClubLogo.vue'
 const props = defineProps<{ model: WallpaperArtworkModel }>()
 const c = computed(() => props.model.colours)
@@ -11,12 +12,12 @@ const id = useId()
 // Halftone: a risograph print. Dot-screened numerals with a slightly misregistered
 // second pass, a stacked stat column and a caption that explains the number.
 // Anton numerals are roughly half an em wide; this keeps 1–3 characters inside the field.
-const numeralSize = computed(() => Math.min(1080, Math.round(820 / (0.5 * Math.max(1, props.model.text.text.length)))))
+const numeralSize = computed(() => Math.min(710, Math.round(550 / (0.54 * Math.max(1, props.model.text.text.length)))))
 const caption = computed(() => props.model.text.custom || !props.model.player.positionRank ? '' : `No. ${props.model.player.positionRank} ${positionName(props.model.player.positionShort)} by FPL points`)
 </script>
 
 <template>
-  <div v-if="model.text.text" v-scheduler-element="el('numerals', 'Big numerals')" class="absolute left-[16px] top-[250px] h-[1040px] w-[780px]" aria-hidden="true">
+  <div v-if="model.text.text" v-scheduler-element="el('numerals', 'Big numerals')" class="absolute left-[16px] top-[310px] h-[1040px] w-[780px]" aria-hidden="true">
     <svg width="780" height="1040" viewBox="0 0 780 1040">
       <defs>
         <pattern :id="`${id}-dots`" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -49,6 +50,9 @@ const caption = computed(() => props.model.text.custom || !props.model.player.po
   </div>
 
   <WallpaperPortrait :player="model.player" :layout="model.layout" class="absolute left-[-40px] top-[1250px] h-[1150px] w-[1150px]" />
+  <div v-scheduler-element="el('player-name', 'Name')" class="absolute left-[64px] top-[1880px] w-[952px] p-7 text-center" style="transform: rotate(-5deg)" :style="{ color: `var(--wallpaper-text-colour, ${c.field})`, background: c.ink }">
+    <WallpaperFitText :text="model.player.name" :width="880" :max-size="165" family="FPLDisplay" uppercase />
+  </div>
 
   <WallpaperClubLogo :player="model.player" :layout="model.layout" class="absolute right-[64px] top-[1480px]" />
   <p v-if="caption && model.text.text" v-scheduler-element="el('caption', 'Rank caption')" class="wp-numbers absolute right-[64px] top-[1600px] w-[300px] text-right text-[30px] font-semibold uppercase leading-[1.35] tracking-[0.18em]" :style="{ color: `var(--wallpaper-text-colour, ${c.muted})` }">{{ caption }}</p>

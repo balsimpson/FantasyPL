@@ -2,14 +2,15 @@
 import type { useSchedulerCanvas } from '~/composables/useSchedulerCanvas'
 import type { useSchedulerLayouts } from '~/composables/useSchedulerLayouts'
 import { schedulerTextContrasts, type SchedulerElementTransform, type SchedulerTextContrast } from '~/utils/scheduler-layout'
-import { isWallpaperColour, type WallpaperArtworkModel } from '~/utils/wallpaper'
+import { isWallpaperColour, type StudioArtwork } from '~/utils/wallpaper'
 
-const props = defineProps<{ canvas: ReturnType<typeof useSchedulerCanvas>; editor: ReturnType<typeof useSchedulerLayouts>; artwork: () => HTMLElement | null | undefined; model: WallpaperArtworkModel }>()
+const props = defineProps<{ canvas: ReturnType<typeof useSchedulerCanvas>; editor: ReturnType<typeof useSchedulerLayouts>; artwork: () => HTMLElement | null | undefined; model: StudioArtwork }>()
 const { selected, selectedId, transform, breadcrumbs, scopeId } = props.canvas
 const textItem = computed(() => ['player-name', 'hero', 'stats', 'footer-stats', 'caption', 'season', 'numerals'].includes(selectedId.value) || /^(hero|stat)-/.test(selectedId.value))
 const contrastItem = computed(() => selectedId.value === 'player-name')
 const hasDepth = computed(() => {
   const id = selectedId.value
+  if ('team' in props.model) return false
   const { recipe, design } = props.model
   if (id === 'player-name' && transform.value.contrast === 'shadow') return true
   if (!recipe) return (design === 'floodlit' && (id === 'hero' || id === 'hero-value')) || (design === 'halftone' && id === 'numerals')

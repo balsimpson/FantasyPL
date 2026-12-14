@@ -13,11 +13,14 @@ const heroLabel = computed(() => props.model.stats[0]?.key === 'total_points' ? 
 </script>
 
 <template>
-  <WallpaperPortrait :player="model.player" :layout="model.layout" :fade-height="48" class="absolute left-[90px] top-[560px] h-[900px] w-[900px]" />
+  <WallpaperPortrait :player="model.player" :layout="model.layout" :fade-height="40" class="absolute left-[40px] top-[530px] size-[1000px]" />
+  <div v-scheduler-element="el('player-name', 'Name')" class="absolute left-[70px] top-[1240px] flex h-[142px] w-[940px] items-end justify-center [text-shadow:0_5px_15px_#0007]">
+    <WallpaperFitText :text="model.player.name" :width="928" :max-size="136" family="FPLDisplay" :tracking="0.06" uppercase />
+  </div>
 
-  <div v-if="model.stats[0]" v-scheduler-element="el('hero', 'Big number', { group: true })" class="absolute left-[90px] top-[1300px] flex w-[900px] flex-col items-center text-center">
+  <div v-if="model.stats[0]" v-scheduler-element="el('hero', 'Big number', { group: true })" class="absolute left-[90px] top-[1440px] flex w-[900px] flex-col items-center text-center">
     <div v-scheduler-element="el('hero-value', 'Number')" class="tabular-nums" :class="{ '[text-shadow:0_0_60px_var(--wp-glow)]': !model.layout.hero?.flatDepth && !model.layout['hero-value']?.flatDepth }" :style="{ '--wp-glow': `${c.alt}aa` }">
-      <WallpaperFitText :text="model.stats[0].value" :width="820" :max-size="470" :min-size="180" family="'Archivo Black'" />
+      <WallpaperFitText :text="model.stats[0].value" :width="820" :max-size="340" :min-size="100" family="'Archivo Black'" />
     </div>
     <p v-scheduler-element="el('hero-label', 'Label')" class="wp-numbers mt-6 text-[64px] font-medium uppercase leading-none tracking-[0.5em] [margin-right:-0.5em]">{{ heroLabel }}</p>
   </div>

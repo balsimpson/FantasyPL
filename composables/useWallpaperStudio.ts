@@ -1,5 +1,6 @@
 import { useSchedulerLayouts } from '~/composables/useSchedulerLayouts'
 import {
+  clubColours, isClubDesign, type ClubArtwork, type ClubDesign, type StudioArtwork,
   REMIX_TEXT_MAX, defaultWallpaperPrefs, defaultWallpaperStats, getWallpaperColours, getWallpaperDesign, isRemixCodeFormat, isWallpaperDesign, normalizeWallpaperPlayers,
   parseWallpaperLayouts, parseWallpaperPrefs, wallpaperBackgroundText, wallpaperDesigns, wallpaperLayoutsKey, wallpaperPrefsKey, wallpaperStatView,
   type WallpaperArtworkModel, type WallpaperCatalogue, type WallpaperDesign, type WallpaperDesignId, type WallpaperPalette, type WallpaperPlayer, type WallpaperPrefs, type WallpaperStatKey, type WallpaperStyleKey,
@@ -31,10 +32,17 @@ export function useWallpaperStudio() {
 
   // The URL wins over saved choices so shared links open the same player and design.
   const queryCode = Number(route.query.player)
+  const queryClub = Number(route.query.club)
+  const clubMode = ref(route.query.club != null && !route.query.sheet)
+  const queryClubDesign = isClubDesign(route.query.design) ? route.query.design : undefined
   const queryDesign = isWallpaperDesign(route.query.design) ? route.query.design : undefined
   const queryRemix = isRemixCodeFormat(route.query.remix) ? route.query.remix : null
   const prefs = ref<WallpaperPrefs>({ ...defaultWallpaperPrefs(), ...(Number.isInteger(queryCode) && queryCode > 0 ? { playerCode: queryCode } : {}), ...(queryDesign ? { design: queryDesign } : {}), remix: queryRemix })
-  const freshVisit = route.query.player == null && route.query.design == null && route.query.remix == null && route.query.sheet == null
+  if (clubMode.value) {
+    prefs.value.clubCode = queryClub
+    prefs.value.clubDesign = queryClubDesign ?? 'home'
+  }
+  const freshVisit = !clubMode.value && route.query.player == null && route.query.design == null && route.query.remix == null && route.query.sheet == null
   let openingSelection: Pick<WallpaperPrefs, 'playerCode' | 'design' | 'remix'> | undefined
   if (freshVisit) {
     const rollOpening = () => ({ player: Math.random(), style: Math.random(), remix: randomSeed() })
@@ -62,6 +70,11 @@ export function useWallpaperStudio() {
       const remix = freshVisit ? prefs.value.remix : queryRemix ?? (queryDesign ? null : stored.remix)
       const playerCode = freshVisit ? prefs.value.playerCode : prefs.value.playerCode ?? stored.playerCode
       prefs.value = { ...stored, playerCode, design, remix, backdrop: !freshVisit && design === stored.design ? stored.backdrop : null }
+      if (clubMode.value) {
+        prefs.value.clubCode = queryClub
+        if (stored.clubCode !== queryClub) prefs.value.clubTitle = undefined
+        prefs.value.clubDesign = queryClubDesign ?? stored.clubDesign
+      }
     } catch {
       prefsError.value = 'Saved choices couldn’t load. Anything you change now is still kept.'
     }
@@ -79,6 +92,8 @@ export function useWallpaperStudio() {
 
   const requestedMissing = computed(() => Boolean(players.value.length && prefs.value.playerCode != null && !byCode.value.has(prefs.value.playerCode)))
   const player = computed<WallpaperPlayer | undefined>(() => (prefs.value.playerCode != null ? byCode.value.get(prefs.value.playerCode) : undefined) ?? featured.value)
+  const teams = computed(() => data.value?.teams ?? [])
+  const team = computed(() => teams.value.find(t => t.code === prefs.value.clubCode) ?? teams.value.find(t => t.code === player.value?.clubCode) ?? teams.value[0])
   // ---- Remix ----
   const remixContext = (withPlayer: WallpaperPlayer) => ({ player: withPlayer, palette: prefs.value.palettes.remix ?? 'signature', background: prefs.value.background })
   const recipe = computed<WallpaperRecipe | null>(() => prefs.value.remix && player.value ? recipeFromCode(prefs.value.remix, remixContext(player.value)) : null)
@@ -103,20 +118,27 @@ export function useWallpaperStudio() {
   const palette = computed<WallpaperPalette>(() => prefs.value.palettes[styleKey.value] ?? 'signature')
   const stats = computed<WallpaperStatKey[]>(() => player.value ? prefs.value.stats[player.value.positionShort] ?? defaultWallpaperStats[player.value.positionShort] : defaultWallpaperStats.MID)
 
-  watch(() => [player.value?.code, prefs.value.design, prefs.value.remix] as const, ([code, designId, remixCode]) => {
+  watch(() => [player.value?.code, prefs.value.design, prefs.value.remix, clubMode.value, team.value?.code, prefs.value.clubDesign] as const, ([code, designId, remixCode, club, clubCode, clubDesign]) => {
+    if (club) {
+      if (!ready.value || !clubCode || (String(clubCode) === route.query.club && clubDesign === route.query.design)) return
+      const { player: _player, remix: _remix, ...rest } = route.query
+      void router.replace({ query: { ...rest, club: String(clubCode), design: clubDesign } })
+      return
+    }
     if (!ready.value || !code) return
     // Keep the landing URL clean until the visitor changes the player or design.
-    if (openingSelection && route.query.player == null && code === openingSelection.playerCode && designId === openingSelection.design && remixCode === openingSelection.remix) return
-    const { design: _design, remix: _remix, ...rest } = route.query
+    if (openingSelection && route.query.club == null && route.query.player == null && code === openingSelection.playerCode && designId === openingSelection.design && remixCode === openingSelection.remix) return
+    const { club: _club, design: _design, remix: _remix, ...rest } = route.query
     const wantDesign = remixCode ? undefined : designId
     const wantRemix = remixCode ?? undefined
     if (String(route.query.player) === String(code) && route.query.design === wantDesign && route.query.remix === wantRemix) return
     void router.replace({ query: { ...rest, player: String(code), ...(wantRemix ? { remix: wantRemix } : { design: wantDesign }) } })
   })
 
-  const layoutKey = computed(() => prefs.value.remix ? `wallpaper:remix-${prefs.value.remix}` : `wallpaper:${prefs.value.design}`)
+  const layoutKey = computed(() => clubMode.value ? `wallpaper:club-${prefs.value.clubDesign}` : prefs.value.remix ? `wallpaper:remix-${prefs.value.remix}` : `wallpaper:${prefs.value.design}`)
   const layouts = useSchedulerLayouts(layoutKey, { storageKey: wallpaperLayoutsKey, parse: parseWallpaperLayouts, savedNotice: 'Saved' })
   const canResetTemplate = computed(() => {
+    if (clubMode.value) return Boolean(prefs.value.clubTitle || prefs.value.clubBackground || Object.keys(layouts.layout.value).length)
     const current = player.value
     if (!current) return false
     const defaults = defaultWallpaperStats[current.positionShort]
@@ -125,6 +147,14 @@ export function useWallpaperStudio() {
   })
 
   function resetTemplate() {
+    if (clubMode.value) {
+      const { clubTitle, clubBackground } = prefs.value
+      layouts.change({}, {
+        undo: () => Object.assign(prefs.value, { clubTitle, clubBackground }),
+        redo: () => Object.assign(prefs.value, { clubTitle: undefined, clubBackground: undefined }),
+      })
+      return
+    }
     const current = player.value
     if (!current || !canResetTemplate.value) return
     const design = styleKey.value
@@ -175,7 +205,18 @@ export function useWallpaperStudio() {
     }
   }
 
-  const model = computed(() => {
+  function clubModelFor(id: ClubDesign): ClubArtwork | undefined {
+    const current = team.value
+    if (!current) return
+    return {
+      team: current, design: id,
+      colours: clubColours(current.code, id, prefs.value.clubBackground),
+      title: prefs.value.clubTitle?.trim() || current.name,
+      layout: layouts.layouts.value[`wallpaper:club-${id}`] ?? {},
+    }
+  }
+  const model = computed<StudioArtwork | undefined>(() => {
+    if (clubMode.value) return clubModelFor(prefs.value.clubDesign)
     if (recipe.value && player.value) return remixModelFor(recipe.value, player.value, layouts.layout.value)
     const artwork = modelFor(prefs.value.design)
     return artwork && prefs.value.backdrop ? { ...artwork, backdrop: prefs.value.backdrop } : artwork
@@ -238,5 +279,5 @@ export function useWallpaperStudio() {
   }
 
   return { request, data, players, player, featured, requestedMissing, prefs, prefsError, design, palette, stats, model, modelFor, layouts, interacting, now, remix, setStat, resetStats, canResetTemplate, resetTemplate,
-    recipe, styleKey, remixModelFor, remixContext, canGoBack, previousRemix, toggleLock, leaveRemix }
+    clubMode, teams, team, clubModelFor, recipe, styleKey, remixModelFor, remixContext, canGoBack, previousRemix, toggleLock, leaveRemix }
 }

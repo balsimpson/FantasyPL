@@ -23,10 +23,12 @@ const head = computed(() => {
 const rays = computed(() => {
   const count = 28
   const { x, y } = glow.value
+  // Avoid server/browser trig rounding differences in hydrated SVG attributes.
+  const point = (a: number) => `${(x + Math.cos(a) * 2800).toFixed(2)},${(y + Math.sin(a) * 2800).toFixed(2)}`
   return Array.from({ length: count / 2 }, (_, index) => {
     const a1 = (index * 2) / count * Math.PI * 2 + angle.value * Math.PI / 180
     const a2 = (index * 2 + 1) / count * Math.PI * 2 + angle.value * Math.PI / 180
-    return `${x},${y} ${x + Math.cos(a1) * 2800},${y + Math.sin(a1) * 2800} ${x + Math.cos(a2) * 2800},${y + Math.sin(a2) * 2800}`
+    return `${x},${y} ${point(a1)} ${point(a2)}`
   })
 })
 

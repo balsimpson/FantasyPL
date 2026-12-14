@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { customWallpaperColours, type WallpaperArtworkModel } from '~/utils/wallpaper'
+import { customWallpaperColours, type StudioArtwork } from '~/utils/wallpaper'
+import WallpaperClub from './designs/WallpaperClub.vue'
 import WallpaperBackdrop from '~/components/wallpaper/WallpaperBackdrop.vue'
 import WallpaperRoyal from '~/components/wallpaper/designs/WallpaperRoyal.vue'
 import WallpaperPoster from '~/components/wallpaper/designs/WallpaperPoster.vue'
@@ -9,9 +10,9 @@ import WallpaperFloodlit from '~/components/wallpaper/designs/WallpaperFloodlit.
 import WallpaperSplit from '~/components/wallpaper/designs/WallpaperSplit.vue'
 import WallpaperRemix from '~/components/wallpaper/remix/WallpaperRemix.vue'
 // Fixed 1080 × 2400 artwork. Preview, thumbnails and export all render this component.
-const props = defineProps<{ model: WallpaperArtworkModel }>()
+const props = defineProps<{ model: StudioArtwork }>()
 const designs = { royal: WallpaperRoyal, poster: WallpaperPoster, gallery: WallpaperGallery, halftone: WallpaperHalftone, floodlit: WallpaperFloodlit, split: WallpaperSplit }
-const backdrop = computed(() => props.model.backdrop ?? props.model.design)
+const backdrop = computed(() => 'team' in props.model ? 'poster' : props.model.backdrop ?? props.model.design)
 const backdropColours = computed(() => backdrop.value === props.model.design
   ? props.model.colours
   : customWallpaperColours(backdrop.value, props.model.colours.field))
@@ -21,11 +22,12 @@ const backdropColours = computed(() => backdrop.value === props.model.design
   <article
     class="relative isolate h-[2400px] w-[1080px] overflow-hidden font-sans"
     :style="{ backgroundColor: model.colours.field, color: model.colours.ink }"
-    :aria-label="`${model.player.fullName} wallpaper`"
-    :data-wallpaper-artwork="model.recipe ? 'remix' : model.design"
-    :data-remix="model.recipe?.code"
+    :aria-label="`${'team' in model ? model.team.name : model.player.fullName} wallpaper`"
+    :data-wallpaper-artwork="'team' in model ? `club-${model.design}` : model.recipe ? 'remix' : model.design"
+    :data-remix="'player' in model ? model.recipe?.code : undefined"
   >
-    <WallpaperRemix v-if="model.recipe" :model="model" />
+    <WallpaperClub v-if="'team' in model" :key="model.design" :model="model" />
+    <WallpaperRemix v-else-if="model.recipe" :model="model" />
     <template v-else>
       <WallpaperBackdrop v-if="backdrop !== 'poster'" :design="backdrop" :c="backdropColours" :layout="model.layout" />
       <component :is="designs[model.design]" :model="model" />

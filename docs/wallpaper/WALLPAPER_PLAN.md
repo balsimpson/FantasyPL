@@ -1,6 +1,16 @@
-# Player wallpaper creator (`/wallpaper`): evaluation and implementation plan
+# Player and club wallpaper studio (`/wallpaper`)
 
-Status, 13 November 2026: **Phases 1–6 and the nav/sitemap part of Phase 7 are implemented locally. None of it has been built, type-checked or browser-tested yet.** This file is the single owner document for the wallpaper feature.
+## Matchday studio • 14 December 2026
+
+The local studio supersedes the initial player-only workspace below. It keeps the live phone between the subject picker and design controls on desktop, and shares those controls with the mobile panels. The clock button toggles the preview overlay. Download always saves the artwork alone.
+
+- **Club** uses `teams` from the current `/api/wallpaper/players` projection, not a player record or a fixed season list. `?club=<stable team code>&design=home|terrace|heritage|orbit` opens a club design. `WallpaperClubPicker.vue` and `WallpaperClubPanel.vue` handle selection, colour and lettering. `designs/WallpaperClub.vue` renders the woven home sash, terrace type print, framed heritage print and orbital linework. Official SVG crests load via the existing strict image proxy. A missing visible crest blocks download.
+- **Player** retains the six fixed designs, position stats and generated remixes. The fixed designs now include fitted identity lettering, clock-aware placement and individual treatments (radial ticks, speed lines, a double-rule ledger, a print banner, stadium lights or a striped diagonal). Remix lettering can shrink below the old display minimum for long surnames.
+- `StudioArtwork` in `utils/wallpaper.ts` distinguishes club and player models. Both use the same thumbnails, stage, inspector, undo/redo and export path. Club transforms persist under `wallpaper:club-<design>` separately from player layouts. The current club, design, colour and optional lettering use the existing preference key. Switching clubs clears custom lettering.
+- Local Brave: official SVGs were available for all 20 current clubs. Inspected downloads for Arsenal, Aston Villa and Man City across the four club designs, and Wirtz, Haaland and Dewsbury-Hall across the six player designs and a remix. Desktop 1440 × 940 iPhone PNGs were 1296 × 2808; mobile 390 × 844 Android PNGs were 1296 × 2880. Lock-screen controls stayed out of the files. Hosted and physical-device checks are pending.
+- `npm run build` passed on Node 24.23.0; local production Brave downloads passed for both modes and device sizes. In local development Brave, a Liverpool custom background and title plus a keyboard crest nudge survived reload. Undo, redo, reset, undo-reset and clock toggle passed. Compared the same edited screen with its PNG: mean absolute channel difference ~6.25/255 after resizing to 120 × 260 and trimming the bezel corners. Reduced-motion viewport checks at 320, 375, 768 and 1024px showed no horizontal page overflow. All 31 wallpaper Vue files compiled. `tsc --noEmit` still reports unrelated errors in `composables/usePlayerDirectory.ts`, `server/utils/scheduler-artwork.ts` and `server/utils/scheduler-daily.ts`.
+
+Historical status, 13 November 2026: Phases 1–6 and the nav/sitemap part of Phase 7 were implemented locally. See §9 and the Matchday studio update above for checks.
 
 ### Implementation notes (13 November 2026)
 - Photo spike: the PL `250x250` headshot path actually serves **500 × 500** PNGs. `premierleague25/.../500x500/{code}.png` also exists, and larger sizes returned 403. Portraits are sized at ≈1000–1150 px (≈2–2.3× upscale).

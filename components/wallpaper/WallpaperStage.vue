@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import type { useSchedulerCanvas } from '~/composables/useSchedulerCanvas'
-import { WALLPAPER_HEIGHT, WALLPAPER_WIDTH, type WallpaperArtworkModel } from '~/utils/wallpaper'
+import { WALLPAPER_HEIGHT, WALLPAPER_WIDTH, type StudioArtwork } from '~/utils/wallpaper'
 import { deviceScreen, type DeviceZone, type WallpaperDevice } from '~/utils/wallpaper-devices'
 import type { SchedulerLayout } from '~/utils/scheduler-layout'
 import WallpaperArtwork from '~/components/wallpaper/WallpaperArtwork.vue'
 import WallpaperDeviceOverlay from '~/components/wallpaper/WallpaperDeviceOverlay.vue'
 
 const props = defineProps<{
-  model: WallpaperArtworkModel
+  model: StudioArtwork
   canvas: ReturnType<typeof useSchedulerCanvas>
   layout: SchedulerLayout
   device: WallpaperDevice
   zones: DeviceZone[]
   now: number
+  showClock: boolean
 }>()
 
 const container = useTemplateRef('container')
@@ -106,7 +107,7 @@ defineExpose({ surface, getArtwork: () => host.value?.querySelector<HTMLElement>
           </div>
         </div>
 
-        <WallpaperDeviceOverlay :clock-opacity="clockOpacity" :device="device" :colour="model.colours.clock" :now="now" />
+        <WallpaperDeviceOverlay v-if="showClock" :clock-opacity="clockOpacity" :device="device" :colour="model.colours.clock" :now="now" />
 
         <div
           ref="surface"

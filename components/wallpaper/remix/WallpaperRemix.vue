@@ -32,7 +32,8 @@ const wordProps = computed(() => word.value ? {
   font: wordFont.value,
   length: word.value.length,
   maxSize: word.value.maxSize,
-  minSize: word.value.minSize,
+  // The skeleton's display minimum would clip long surnames at the artboard edge.
+  minSize: recipe.value.wordSource === 'surname' || props.model.text.custom ? 24 : word.value.minSize,
   treatment: recipe.value.wordTreatment,
   vertical: Boolean(word.value.vertical),
   skew: recipe.value.skew && !word.value.vertical,

@@ -50,6 +50,35 @@ export interface WallpaperPlayer extends InstagramPlayer {
 }
 
 export interface WallpaperTeam { id: number; code: number; name: string; short_name: string }
+export const clubDesigns = [
+  { id: 'home', name: 'Home kit' },
+  { id: 'terrace', name: 'Terrace' },
+  { id: 'heritage', name: 'Heritage' },
+  { id: 'orbit', name: 'Orbit' },
+] as const
+export type ClubDesign = typeof clubDesigns[number]['id']
+export const isClubDesign = (value: unknown): value is ClubDesign => clubDesigns.some(item => item.id === value)
+export interface ClubArtwork {
+  team: WallpaperTeam
+  design: ClubDesign
+  colours: WallpaperColours
+  title: string
+  layout: SchedulerLayout
+}
+export type StudioArtwork = WallpaperArtworkModel | ClubArtwork
+export function clubCrest(code: number, format = 'svg') {
+  const url = `https://resources.premierleague.com/premierleague/badges/t${code}.${format}`
+  return `/api/image-proxy/club-${code}.${format}?url=${encodeURIComponent(url)}&strict=1`
+}
+
+export function clubColours(code: number, design: ClubDesign, background?: string): WallpaperColours {
+  const { primary, dark, light } = getInstagramClubTheme(code)
+  const trim: Record<number, string> = { 1: '#ffda4a', 3: '#e6bd75', 7: '#99d6f3', 14: '#ffda83', 31: '#ed304f', 91: '#14151a', 88: '#171717' }
+  const field = background ?? (design === 'heritage' ? '#f8efd9' : design === 'orbit' ? mixColour(dark, '#000000', 0.55) : primary)
+  const ink = luminance(field) > 0.179 ? '#090f20' : '#ffffff'
+  const alt = design === 'heritage' ? dark : design === 'orbit' ? mixColour(primary, light, 0.25) : trim[code] ?? light
+  return { field, ink, clock: ink, alt, accent: primary, muted: mixColour(field, ink, 0.42) }
+}
 export interface WallpaperCatalogue {
   players: Record<string, any>[]
   teams: WallpaperTeam[]
@@ -184,6 +213,10 @@ export function getWallpaperColours(design: WallpaperDesignId, palette: Wallpape
 // ---- Draft and storage ----
 export interface WallpaperPrefs {
   version: 1
+  clubCode?: number
+  clubDesign: ClubDesign
+  clubBackground?: string
+  clubTitle?: string
   playerCode: number | null
   design: WallpaperDesignId
   palettes: Partial<Record<WallpaperStyleKey, WallpaperPalette>>
@@ -198,7 +231,7 @@ export interface WallpaperPrefs {
 }
 export const wallpaperPrefsKey = 'fpl-wallpaper-prefs-v1'
 export const wallpaperLayoutsKey = 'fpl-wallpaper-layouts-v1'
-export const defaultWallpaperPrefs = (): WallpaperPrefs => ({ version: 1, playerCode: null, design: 'royal', palettes: {}, stats: {}, texts: {}, backdrop: null, remix: null, locks: [], device: 'iphone' })
+export const defaultWallpaperPrefs = (): WallpaperPrefs => ({ version: 1, clubDesign: 'home', playerCode: null, design: 'royal', palettes: {}, stats: {}, texts: {}, backdrop: null, remix: null, locks: [], device: 'iphone' })
 export const REMIX_TEXT_MAX = 10
 
 export function cleanWallpaperText(value: string, maxLength: number) {
@@ -212,6 +245,10 @@ export function parseWallpaperPrefs(raw: string | null): WallpaperPrefs {
   const parsed: any = JSON.parse(raw)
   if (!parsed || parsed.version !== 1) return prefs
   if (Number.isInteger(parsed.playerCode)) prefs.playerCode = parsed.playerCode
+  if (Number.isInteger(parsed.clubCode)) prefs.clubCode = parsed.clubCode
+  if (isClubDesign(parsed.clubDesign)) prefs.clubDesign = parsed.clubDesign
+  if (isWallpaperColour(parsed.clubBackground)) prefs.clubBackground = parsed.clubBackground
+  if (typeof parsed.clubTitle === 'string') prefs.clubTitle = cleanWallpaperText(parsed.clubTitle, 22)
   if (isWallpaperDesign(parsed.design)) prefs.design = parsed.design
   if (isWallpaperDesign(parsed.backdrop)) prefs.backdrop = parsed.backdrop
   if (isWallpaperColour(parsed.background)) prefs.background = parsed.background
@@ -237,7 +274,7 @@ export function parseWallpaperLayouts(raw: string | null): Record<string, Schedu
   if (!parsed || parsed.version !== 1 || !parsed.layouts || typeof parsed.layouts !== 'object') throw new Error('Invalid saved wallpaper layouts')
   const result: Record<string, SchedulerLayout> = {}
   for (const [key, layout] of Object.entries(parsed.layouts)) {
-    if (!/^wallpaper:(royal|poster|gallery|halftone|floodlit|split|player-only|remix-[0-9a-z]{1,7}(-[0-9a-z]{1,7}){3})$/.test(key)) continue
+    if (!/^wallpaper:(club-(home|terrace|heritage|orbit)|royal|poster|gallery|halftone|floodlit|split|player-only|remix-[0-9a-z]{1,7}(-[0-9a-z]{1,7}){3})$/.test(key)) continue
     const elements = parseLayoutElements(layout, wallpaperArtboard, true)
     if (!elements) continue
     for (const [id, element] of Object.entries(elements)) {
@@ -257,7 +294,7 @@ export function wallpaperBackgroundText(design: WallpaperDesignId, player: Wallp
   return { text: player.lastName || player.name, custom: false }
 }
 
-export const wallpaperFilename = (player: WallpaperPlayer, design: string, device: string) =>
+export const wallpaperFilename = (player: Pick<WallpaperPlayer, 'name'>, design: string, device: string) =>
   `fpl-wallpaper-${player.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'player'}-${design}-${device}.png`
 
 // ---- Artwork model shared by every design ----

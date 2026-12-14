@@ -2,6 +2,7 @@
 import { vSchedulerElement } from '~/utils/scheduler-element'
 import type { WallpaperArtworkModel } from '~/utils/wallpaper'
 import WallpaperPortrait from '~/components/wallpaper/WallpaperPortrait.vue'
+import WallpaperFitText from '../WallpaperFitText.vue'
 import WallpaperClubLogo from '~/components/wallpaper/WallpaperClubLogo.vue'
 // Split: a Bauhaus colour field. One diagonal divides the board; the stat column
 // and the crest line hang from the top margin, and the photo rises out of the split.
@@ -13,6 +14,9 @@ const el = (id: string, label: string, extra: Record<string, unknown> = {}) => (
 <template>
   <div class="absolute left-[72px] top-[620px] flex items-center gap-5">
     <WallpaperClubLogo :player="model.player" :layout="model.layout" />
+  </div>
+  <div v-scheduler-element="el('player-name', 'Name')" class="absolute left-[72px] top-[990px] w-[610px]">
+    <WallpaperFitText :text="model.player.name" :width="600" :max-size="192" family="FPLDisplay" uppercase />
   </div>
   <div v-scheduler-element="el('footer-stats', 'Footnotes', { group: true })" class="wp-numbers absolute left-[72px] top-[760px] space-y-3 text-[40px] font-semibold uppercase tracking-[0.2em]">
     <template v-for="slot in [3, 4]" :key="slot">

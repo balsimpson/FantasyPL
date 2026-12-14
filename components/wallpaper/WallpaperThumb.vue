@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { WALLPAPER_HEIGHT, WALLPAPER_WIDTH, type WallpaperArtworkModel } from '~/utils/wallpaper'
+import { WALLPAPER_HEIGHT, WALLPAPER_WIDTH, type StudioArtwork } from '~/utils/wallpaper'
 import WallpaperArtwork from '~/components/wallpaper/WallpaperArtwork.vue'
 // A live miniature of a design with the selected player and the saved layout.
-defineProps<{ model: WallpaperArtworkModel }>()
+defineProps<{ model: StudioArtwork }>()
 const frame = useTemplateRef('frame')
 const width = ref(0)
 const scale = computed(() => width.value / WALLPAPER_WIDTH)

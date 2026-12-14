@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from 'vue'
-import { IPHONE_CROP, WALLPAPER_HEIGHT, WALLPAPER_WIDTH, type WallpaperArtworkModel } from '~/utils/wallpaper'
+import { IPHONE_CROP, WALLPAPER_HEIGHT, WALLPAPER_WIDTH, type StudioArtwork } from '~/utils/wallpaper'
 import type { WallpaperDevice } from '~/utils/wallpaper-devices'
 
 // 1.2× keeps text crisp on recent phones while staying well inside mobile canvas limits.
@@ -8,7 +8,7 @@ const PREPARE_DELAY = 400
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 interface WallpaperExportRequest {
-  artwork: WallpaperArtworkModel
+  artwork: StudioArtwork
   device: WallpaperDevice
   filename: string
 }
@@ -49,11 +49,12 @@ export function useWallpaperExport(
     try {
       const element = getElement()
       if (!element) throw new Error('The wallpaper is still loading. Try again in a moment.')
-      phase.value = 'Loading photo and fonts…'
+      phase.value = 'Loading artwork…'
       await document.fonts.ready
       for (let attempt = 0; attempt < 50 && isCurrent() && element.querySelector('[data-asset-state="loading"]'); attempt++) await wait(160)
       if (!isCurrent()) return
-      if (element.querySelector('[data-asset-state="loading"]')) throw new Error('The player photo is still loading. Try again in a moment.')
+      if (element.querySelector('[data-asset-state="loading"]')) throw new Error('The artwork is still loading. Try again in a moment.')
+      if ('team' in target.artwork && !target.artwork.layout.brand?.hidden && element.querySelector('[data-asset-state="missing"]')) throw new Error('The club crest is unavailable. Try another club or hide the crest.')
       if (element.querySelector('[data-wp-portrait] [data-asset-state="missing"]')) throw new Error('The player photo is unavailable right now, so this wallpaper can’t be saved. Try again shortly or choose another player.')
       await Promise.all(Array.from(element.querySelectorAll('img')).map(image => image.decode().catch(() => undefined)))
       const { toCanvas } = await import('html-to-image')

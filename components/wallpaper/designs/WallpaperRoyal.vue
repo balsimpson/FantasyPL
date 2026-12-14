@@ -12,15 +12,15 @@ const el = (id: string, label: string, extra: Record<string, unknown> = {}) => (
 </script>
 
 <template>
-  <div v-scheduler-element="el('player-name', 'Background word', { textContrast: true })" class="absolute left-[72px] top-[300px] flex w-[936px] justify-center" :style="{ color: `var(--wallpaper-text-colour, ${c.lettering ?? c.alt})` }">
-    <WallpaperFitText :text="model.text.text" :width="936" :max-size="560" :min-size="200" family="FPLDisplay" uppercase />
+  <div v-scheduler-element="el('player-name', 'Headline', { textContrast: true })" class="absolute left-[72px] top-[590px] flex h-[164px] w-[936px] items-end justify-center">
+    <WallpaperFitText :text="model.text.text" :width="936" :max-size="182" :min-size="28" family="FPLDisplay" uppercase />
   </div>
 
-  <WallpaperPortrait :player="model.player" :layout="model.layout" :fade-height="46" class="absolute left-[90px] top-[560px] h-[900px] w-[900px]" />
+  <WallpaperPortrait :player="model.player" :layout="model.layout" :fade-height="36" class="absolute left-[90px] top-[740px] size-[900px]" />
 
-  <div v-if="model.stats[0]" v-scheduler-element="el('hero', 'Big number', { group: true })" class="absolute left-[72px] top-[1380px] flex w-[936px] flex-col items-center text-center">
+  <div v-if="model.stats[0]" v-scheduler-element="el('hero', 'Big number', { group: true })" class="absolute left-[72px] top-[1440px] flex w-[936px] flex-col items-center text-center">
     <div v-scheduler-element="el('hero-value', 'Number')" class="tabular-nums">
-      <WallpaperFitText :text="model.stats[0].value" :width="760" :max-size="430" :min-size="160" family="'Archivo Black'" />
+      <WallpaperFitText :text="model.stats[0].value" :width="760" :max-size="360" :min-size="100" family="'Archivo Black'" />
     </div>
     <p v-scheduler-element="el('hero-label', 'Label')" class="wp-numbers mt-5 text-[54px] font-semibold uppercase leading-none tracking-[0.42em] [margin-right:-0.42em]" :style="{ color: `var(--wallpaper-text-colour, ${c.muted})` }">{{ model.stats[0].lines.join(' ') }}</p>
   </div>

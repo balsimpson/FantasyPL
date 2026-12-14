@@ -13,9 +13,12 @@ const caption = computed(() => props.model.stats[0]?.key === 'total_points' ? 'p
 </script>
 
 <template>
-  <div v-if="model.stats[0]" v-scheduler-element="el('hero', 'Big number', { group: true })" class="absolute left-[60px] top-[620px]">
+  <div v-scheduler-element="el('player-name', 'Name')" class="absolute left-[72px] top-[660px] w-[936px]">
+    <WallpaperFitText :text="model.player.fullName" :width="928" :max-size="96" :min-size="24" family="Georgia, serif" />
+  </div>
+  <div v-if="model.stats[0]" v-scheduler-element="el('hero', 'Big number', { group: true })" class="absolute left-[60px] top-[790px]">
     <div v-scheduler-element="el('hero-value', 'Number')" class="tabular-nums">
-      <WallpaperFitText :text="model.stats[0].value" :width="660" :max-size="600" :min-size="220" family="'Bodoni Moda'" weight="500" />
+      <WallpaperFitText :text="model.stats[0].value" :width="660" :max-size="460" :min-size="96" family="'Bodoni Moda'" weight="500" />
     </div>
     <p v-scheduler-element="el('hero-label', 'Label')" class="wp-italic mt-4 pl-3 text-[96px] leading-none">{{ caption }}</p>
   </div>
@@ -29,10 +32,10 @@ const caption = computed(() => props.model.stats[0]?.key === 'total_points' ? 'p
         <span class="wp-serif text-[56px] font-semibold normal-case tracking-normal tabular-nums">{{ model.stats[slot]!.value }}</span>
       </p>
     </template>
-    <p class="flex items-center gap-4 pt-6 text-[30px] font-semibold tracking-[0.18em]" :style="{ color: c.muted }">
+    <div class="flex items-center gap-4 pt-6 text-[30px] font-semibold tracking-[0.18em]" :style="{ color: c.muted }">
       <WallpaperClubLogo :player="model.player" :layout="model.layout" class="size-[64px]!" />
       <span>{{ model.player.teamShort }} · {{ model.player.positionShort }}<template v-if="model.season"> · {{ model.season }}</template></span>
-    </p>
+    </div>
   </div>
 
   <WallpaperPortrait :player="model.player" :layout="model.layout" class="absolute left-[250px] top-[1250px] h-[1150px] w-[1150px]" />
