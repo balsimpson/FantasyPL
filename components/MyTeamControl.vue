@@ -10,7 +10,7 @@
 				aria-label="My team options"
 				title="My team"
 				:ui="{ leadingIcon: 'size-4 text-lime-300', trailingIcon: 'size-3.5' }"
-				class="h-9 rounded-full border border-lime-300/50 bg-lime-300/10 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-lime-200 hover:bg-lime-300/15"
+				class="h-9 rounded-full border border-lime-300/50 bg-lime-300/10 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-lime-200 hover:bg-lime-300/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
 			/>
 		</UDropdownMenu>
 		<UButton
@@ -20,6 +20,8 @@
 			size="sm"
 			icon="i-lucide-house-plus"
 			label="Set as my team"
+			:ui="{ leadingIcon: 'size-4' }"
+			class="h-9 rounded-full px-3 text-xs font-semibold uppercase tracking-[0.08em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
 			@click="handleSet"
 		/>
 	</div>
