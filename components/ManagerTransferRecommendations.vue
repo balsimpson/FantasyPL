@@ -1,7 +1,7 @@
 <template>
 	<section v-if="visibleSuggestions.length" aria-labelledby="manager-recommendations-title" class="min-w-0 space-y-3">
-		<header class="flex h-9 items-center justify-between gap-3">
-			<h2 id="manager-recommendations-title" class="text-xl font-bold tracking-tight text-white">Transfer options <span v-if="result?.targetGameweek" class="ml-2 text-sm font-normal text-stone-400">GW {{ result.targetGameweek }}</span></h2>
+		<header class="flex flex-wrap items-center justify-between gap-3">
+			<h2 id="manager-recommendations-title" class="match-heading">Transfer options <span v-if="result?.targetGameweek" class="ml-2 text-primary">GW {{ result.targetGameweek }}</span></h2>
 			<div v-if="visibleSuggestions.length" class="flex items-center gap-2">
 				<span aria-live="polite" aria-atomic="true" class="min-w-8 text-center text-xs tabular-nums text-stone-400">{{ activeSlide + 1 }} / {{ visibleSuggestions.length }}</span>
 				<div v-if="visibleSuggestions.length > 1" class="flex items-center gap-1">

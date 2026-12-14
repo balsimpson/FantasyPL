@@ -24,6 +24,7 @@ These are the primary public Matchday building blocks. Reuse or extend them befo
 | `components/HomeDeadlinePanel.vue`, `components/CalendarSubscribeActions.vue` | Flat deadline strip with GW badge, live Days/Hours/Min/Sec countdown, and FPL calendar subscription. |
 | `components/HomeCaptainPicks.vue` | Ranked captain and vice-captain portrait cards with club washes, rank numerals and expected points. |
 | `components/HomeTeamPlanner.vue`, `components/HomeManagerLookup.vue` | Blue planner panel with Team ID lookup and player portraits; reused larger on `/manager`. |
+| `components/ManagerScoreboard.vue`, `components/ManagerSeasonForm.vue`, `server/api/managers/[id]/history.get.ts` | Manager broadcast, published captain, season results and cached current-season history. |
 | `pages/my-team.vue`, `components/MyTeamControl.vue`, `composables/useMyTeam.ts`, `utils/my-team.ts` | Browser-local My Team primary selection: resolves to the manager detail, offers choose/confirm, Switch and Forget, and keeps saved teams separate. |
 | `components/HomeTransferTargets.vue`, `components/HomeTradeRecommendations.vue` | Recommended buys and sell/buy trades from stored snapshots. |
 | `components/HomePlayerTrends.vue`, `components/HomePlayerDiscoveryRow.vue` | Transfer trends (most bought, most sold) and differentials. |
@@ -31,6 +32,14 @@ These are the primary public Matchday building blocks. Reuse or extend them befo
 | `components/GameweekEdit.vue` | Published-only Gameweek Edit covers with article snapshot imagery. |
 | `components/GameWeekCardNew.vue` | Gameweek recap summary with chip plays and most-captained spotlights. |
 | `components/PlayerPortrait.vue`, `components/PlayerAge.vue`, `components/PlayerDisciplineBadges.vue`, `components/PlayerWatchlistButton.vue` | Shared portrait framing, age badge, card counts and watchlist control used across public pages. |
+
+## Manager matchday · 14 December 2026
+
+On `/manager/[id]`, start with the team and published captain on the cobalt broadcast, actual gameweek and season points, and both ranks. Pair this with a seven-week points chart, stacked on small screens. Select a bar or use the previous/next buttons, arrows or Home/End to explore the season. Show rank movement only between consecutive ranked weeks, alongside bench points, transfers and points hits. The published summary takes precedence for the current score and rank because FPL's two snapshots can update at different times. The chart loads independently after hydration from a five-minute cached projection of [FPL entry history](https://fantasy.premierleague.com/api/entry/5689091/history/); a history failure has its own retry.
+
+The action strip links to the planner, squad and available transfers. Keep team image, My Team, sharing, leagues, home and the calendar accessible. All remaining planner weeks (up to five) fit across the rail above the pitch, superseding the earlier sidebar and scroll strip. Fixture colours represent the published XI; the selected week has a separate fixture disclosure and a direct comparison action. Persistent Published/Suggested and Pitch/Gallery controls separate selection from presentation. Show the proposed change count and budget, transfer and chip limitations before the XI metrics. Browsing past scores never changes the planned lineup, published image or calendar.
+
+Local checks: manager 5689091 returned 15 history rows matching FPL and invalid history IDs returned 400. Brave at widths 320, 390, 768 and 1440 showed no page overflow. Reduced-motion checks covered keyboard history navigation, history failure and retry, GW 18 selection, fixture disclosure and matrix, squad switching, gallery and bench. No extra manager requests occurred while exploring either set of weeks. The manager recommendation and My Team tests passed (39 checks), as did focused server TypeScript checking and the Node 24 production build. Brave production preview also covered leagues, invalid ID recovery and desktop/mobile screenshots of manager 8194702. Hosted and physical-device checks remain open.
 
 ## Motion
 

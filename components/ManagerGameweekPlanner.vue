@@ -1,8 +1,8 @@
 <template>
-  <section aria-labelledby="manager-planner-title" class="min-w-0 space-y-2 xl:sticky xl:top-24">
+  <section aria-labelledby="manager-planner-title" class="min-w-0 space-y-3">
     <header class="flex items-center justify-between gap-2">
-      <h2 id="manager-planner-title" class="text-base font-bold text-white">{{ gameweeks.length === 1 ? 'Next gameweek' : `Next ${gameweeks.length || 5} gameweeks` }}</h2>
-      <span class="text-xs text-stone-400">GW {{ publishedGameweek }} squad</span>
+      <h2 id="manager-planner-title" class="match-heading">Fixture planner</h2>
+      <span class="text-right text-xs text-stone-400">Based on GW {{ publishedGameweek }} squad</span>
     </header>
     <div v-if="pending && !plans.length" role="status"><USkeleton class="h-20 w-full rounded-xl" /><span class="sr-only">Loading fixtures</span></div>
     <div v-else-if="error" class="space-y-2">
@@ -11,32 +11,36 @@
     </div>
     <p v-else-if="!gameweeks.length" class="text-sm text-stone-400">No upcoming gameweeks.</p>
     <template v-else-if="selectedPlan">
-      <div class="flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-1 xl:flex-col xl:overflow-visible" role="group" aria-label="Choose a gameweek to preview on the pitch">
-        <div v-for="plan in plans" :key="plan.gameweek" class="relative min-w-36 flex-1 shrink-0 snap-start xl:w-full xl:min-w-0">
-        <button type="button"
-          class="block w-full rounded-lg border px-3 py-2 text-left transition-colors hover:border-lime-300/40 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 motion-reduce:transition-none"
-          :class="selectedPlan.gameweek === plan.gameweek ? 'border-lime-300/60 bg-lime-300/10 text-lime-300' : 'border-white/10 text-stone-300'"
+      <div class="flex min-w-0 gap-1 sm:gap-2" role="group" aria-label="Choose a gameweek to preview on the pitch">
+        <button v-for="plan in plans" :key="plan.gameweek" type="button"
+          class="min-w-0 flex-1 rounded-md border-b-3 px-1 py-2 text-center motion-safe:transition-colors sm:px-3 sm:py-3 sm:text-left"
+          :class="selectedPlan.gameweek === plan.gameweek ? 'border-primary bg-[#244fdc] text-white' : 'border-transparent bg-[#12213e] text-stone-300 hover:bg-[#283958]'"
           :aria-pressed="selectedPlan.gameweek === plan.gameweek" :aria-label="`Preview GW ${plan.gameweek}. ${plan.hardFixtures} tough matchups. ${plan.rotations} lineup changes.`" @click="$emit('select', plan.gameweek)">
-          <span class="block text-sm font-bold">GW {{ plan.gameweek }}</span>
-          <span class="my-2 flex h-3 gap-0.5" :aria-label="`${plan.hardFixtures} published starters face tough opponents`"><span v-for="(tone, index) in weekBands[plan.gameweek] || []" :key="index" class="min-w-0 flex-1 rounded-sm" :class="bandColors[tone]" aria-hidden="true" /></span>
-          <span class="mt-1 flex items-center gap-1 whitespace-nowrap pr-5 text-[0.65rem] leading-4 text-stone-400"><span>{{ plan.hardFixtures }} tough</span><span aria-hidden="true">·</span><span>{{ plan.canPreview ? `${plan.rotations} ${plan.rotations === 1 ? 'change' : 'changes'}` : 'Review squad' }}</span></span>
+          <span class="block text-xs font-black sm:text-base">GW {{ plan.gameweek }}</span>
+          <span class="my-2 flex h-2 gap-px sm:gap-0.5" aria-hidden="true"><span v-for="(tone, index) in weekBands[plan.gameweek] || []" :key="index" class="min-w-0 flex-1" :class="bandColors[tone]" /></span>
+          <span class="block text-[0.65rem] sm:text-xs">{{ plan.hardFixtures }} tough<span class="hidden md:inline"> · {{ plan.canPreview ? `${plan.rotations} ${plan.rotations === 1 ? 'change' : 'changes'}` : 'Review squad' }}</span></span>
         </button>
-        <button type="button" class="absolute bottom-1 right-1 grid size-7 place-items-center rounded text-stone-400 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-lime-300"
-          :aria-label="`${fixturesOpen && selectedPlan.gameweek === plan.gameweek ? 'Hide' : 'Show'} GW ${plan.gameweek} fixtures`" :aria-expanded="fixturesOpen && selectedPlan.gameweek === plan.gameweek" aria-controls="manager-upcoming-fixtures" @click="toggleFixtures(plan.gameweek)">
-          <UIcon name="i-lucide-chevron-down" class="size-3.5 transition-transform motion-reduce:transition-none" :class="fixturesOpen && selectedPlan.gameweek === plan.gameweek ? 'rotate-180' : ''" aria-hidden="true" />
-        </button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-x-3 text-xs">
+        <p class="flex flex-wrap gap-x-3 text-stone-400">
+          <span v-for="(label, i) in ['Easy', 'Mixed / moderate', 'Tough', 'Blank', 'Unrated']" v-show="i < 3 || Object.values(weekBands).some(bands => bands.includes(i))" :key="label" class="flex items-center gap-1.5"><i class="size-2" :class="bandColors[i]" />{{ label }}</span>
+        </p>
+        <div class="flex flex-wrap gap-x-4 font-semibold text-primary">
+          <button type="button" class="flex min-h-10 items-center gap-1 hover:underline" :aria-expanded="fixturesOpen" aria-controls="manager-upcoming-fixtures" @click="fixturesOpen = !fixturesOpen">
+            GW {{ selectedPlan.gameweek }} fixtures
+            <UIcon name="i-lucide-chevron-down" class="size-4 motion-safe:transition-transform" :class="{ 'rotate-180': fixturesOpen }" />
+          </button>
+          <button v-if="gameweeks.length > 1" type="button" class="min-h-10 hover:underline" @click="tableOpen = true">Compare {{ gameweeks.length }} weeks</button>
         </div>
       </div>
-      <ManagerUpcomingFixtures :gameweek="selectedPlan.gameweek" :rows="rows" :expanded="fixturesOpen">
-        <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-calendar-days" class="w-full justify-center text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-lime-300" @click="tableOpen = true">Compare all 5 weeks</UButton>
-      </ManagerUpcomingFixtures>
+      <ManagerUpcomingFixtures :gameweek="selectedPlan.gameweek" :rows="rows" :expanded="fixturesOpen" />
       <UModal v-model:open="tableOpen" title="Squad fixtures" :description="`GW ${gameweeks[0]}–${gameweeks.at(-1)}`" :ui="{ content: 'max-w-5xl bg-[#12213e] divide-white/10 ring-white/10', title: 'text-white', description: 'text-stone-400', overlay: 'bg-black/70', close: 'bg-transparent text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-lime-300' }">
         <template #body>
       <div id="manager-fixture-table" class="min-w-0 space-y-3">
-        <p class="text-xs leading-5 text-stone-400">Scroll across to compare all five gameweeks. Difficulty runs from 1, easiest, to 5, hardest.</p>
-        <div tabindex="0" role="region" aria-label="Squad fixtures for the next five gameweeks" class="max-h-[36rem] overflow-auto rounded-xl border border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">
+        <p class="text-xs leading-5 text-stone-400">Scroll across to compare gameweeks. Difficulty runs from 1, easiest, to 5, hardest.</p>
+        <div tabindex="0" role="region" aria-label="Upcoming squad fixtures" class="max-h-[36rem] overflow-auto rounded-xl border border-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">
           <table class="w-full min-w-[52rem] border-separate border-spacing-0 text-left text-xs">
-            <caption class="sr-only">All published squad players, their next five gameweek opponents and official fixture difficulty.</caption>
+            <caption class="sr-only">Published squad players, upcoming opponents and official fixture difficulty.</caption>
             <thead>
               <tr>
                 <th scope="col" class="sticky left-0 top-0 z-30 w-44 border-b border-white/10 bg-[#12213e] p-3 font-semibold text-stone-300">Player</th>
@@ -84,14 +88,10 @@ const props = defineProps({
   plans: { type: Array, default: () => [] }, rows: { type: Array, default: () => [] }, selectedPlan: { type: Object, default: null },
   pending: { type: Boolean, default: false }, error: { type: [Boolean, Object], default: false },
 });
-const emit = defineEmits(['select', 'retry']);
+defineEmits(['select', 'retry']);
 const tableOpen = ref(false);
 const fixturesOpen = ref(false);
-const toggleFixtures = (gameweek) => {
-  fixturesOpen.value = props.selectedPlan?.gameweek === gameweek ? !fixturesOpen.value : true;
-  emit('select', gameweek);
-};
-const bandColors = ['bg-lime-300', 'bg-amber-200', 'bg-rose-400', 'bg-stone-500', 'bg-sky-300'];
+const bandColors = ['bg-[#57edbf]', 'bg-amber-200', 'bg-[#ff9087]', 'bg-stone-500', 'bg-sky-300'];
 const weekBands = computed(() => Object.fromEntries(props.plans.map((plan) => [plan.gameweek,
   props.rows.filter((row) => Number(row.pick.position) <= 11).map((row) => {
     const matches = row.run.find((week) => week.gameweek === plan.gameweek)?.matches ?? [];

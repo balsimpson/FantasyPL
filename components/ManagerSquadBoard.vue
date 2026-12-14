@@ -1,21 +1,30 @@
 <template>
 	<section aria-labelledby="manager-squad-title" class="min-w-0 space-y-4">
-		<div class="space-y-3 border-b border-white/10 pb-4">
+		<div class="space-y-4">
 			<header class="grid items-center gap-x-3 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto]">
 				<div class="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-					<h2 id="manager-squad-title" class="text-xl font-bold leading-7 tracking-tight text-white">{{ planningGameweek ? 'Suggested XI' : 'Starting XI' }}</h2>
-					<span v-if="planningGameweek || fixtureGameweek" class="text-xs text-stone-400">{{ planningGameweek ? `GW ${planningGameweek}` : `GW ${fixtureGameweek} fixtures` }}</span>
+					<h2 id="manager-squad-title" class="match-heading" aria-live="polite">{{ planningGameweek ? `Suggested XI · GW ${planningGameweek}` : `Starting XI · GW ${publishedGameweek}` }}</h2>
+					<span v-if="!planningGameweek && fixtureGameweek" class="text-xs text-stone-400">GW {{ fixtureGameweek }} fixtures</span>
 					<span aria-hidden="true" class="text-xs text-stone-500">·</span>
 					<span class="text-xs tabular-nums text-stone-400"><span class="sr-only">Formation </span>{{ formation }}</span>
 				</div>
-				<div class="flex flex-wrap items-center gap-3 md:justify-end">
-					<UButton v-if="planningGameweek" color="neutral" variant="ghost" size="sm" icon="i-lucide-undo-2" class="h-8 w-44 shrink-0 justify-center rounded-lg border border-white/10 bg-white/5 text-stone-300 hover:border-lime-300/40 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" @click="$emit('published')">Show published squad</UButton>
-					<UButton v-else-if="canPreview" color="primary" variant="soft" size="sm" icon="i-lucide-users" class="h-8 w-44 shrink-0 justify-center border border-lime-300/30 bg-lime-300/10 text-lime-300 hover:border-lime-300/50 hover:bg-lime-300/15 hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" @click="$emit('preview')">Show suggested XI</UButton>
+				<div class="flex flex-wrap items-center justify-between gap-2 md:justify-end">
+					<div v-if="canPreview" class="flex rounded-lg bg-[#12213e] p-1" role="group" aria-label="Lineup">
+						<button v-for="mode in ['Published', 'Suggested']" :key="mode" type="button"
+							class="min-h-10 rounded-md px-2 text-xs font-bold hover:bg-white/10 aria-pressed:bg-primary aria-pressed:text-[#081329] motion-safe:transition-colors sm:px-3 sm:text-sm"
+							:aria-pressed="mode === (planningGameweek ? 'Suggested' : 'Published')"
+							@click="$emit(mode === 'Suggested' ? 'preview' : 'published')">{{ mode }}</button>
+					</div>
 					<div class="flex shrink-0 items-center gap-1" role="group" aria-label="Squad view">
-						<UButton v-for="option in views" :key="option.value" :icon="option.icon" color="neutral" variant="ghost" size="sm" class="min-h-10 rounded-none border-b-2 bg-transparent px-2.5 text-xs font-semibold transition-colors hover:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 motion-reduce:transition-none sm:px-3 sm:text-sm" :class="view === option.value ? 'border-lime-300 text-lime-300 hover:text-lime-200' : 'border-transparent text-stone-400 hover:text-lime-200'" :aria-pressed="view === option.value" @click="view = option.value">{{ option.label }}</UButton>
+						<UButton v-for="option in views" :key="option.value" :icon="option.icon" :ui="{ leadingIcon: 'hidden sm:block' }" color="neutral" variant="ghost" size="sm" class="min-h-10 rounded-none border-b-2 bg-transparent px-2 text-xs font-semibold transition-colors hover:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300 motion-reduce:transition-none sm:px-3 sm:text-sm" :class="view === option.value ? 'border-lime-300 text-lime-300 hover:text-lime-200' : 'border-transparent text-stone-400 hover:text-lime-200'" :aria-pressed="view === option.value" @click="view = option.value">{{ option.label }}</UButton>
 					</div>
 				</div>
 			</header>
+			<p v-if="canPreview" class="text-xs text-stone-400">
+				{{ activePlan.rotations }} {{ activePlan.rotations === 1 ? 'change' : 'changes' }} to the published XI for GW {{ fixtureGameweek }}.
+				Suggestions ignore budget, transfer limits and chips.
+			</p>
+			<p v-else-if="fixtureGameweek" class="text-sm text-stone-400">No complete suggested XI for GW {{ fixtureGameweek }}. Showing the published squad.</p>
 			<ManagerSquadPerformance :squad="squad" :published-squad="publishedSquad ?? squad" :rows="fixtureRows" :gameweek="fixtureGameweek" :suggested="Boolean(planningGameweek)" :published-gameweek="publishedGameweek" :gameweek-points="gameweekPoints" :season-points="seasonPoints" />
 		</div>
 
@@ -35,7 +44,7 @@
 			</div>
 			<section aria-labelledby="manager-bench-title" class="space-y-3">
 				<header class="flex items-center justify-between gap-3 border-b border-white/10 pb-2">
-					<h3 id="manager-bench-title" class="text-sm font-semibold text-stone-200">Bench</h3>
+					<h3 id="manager-bench-title" class="workspace-title">Bench</h3>
 					<dl class="flex items-center gap-4 text-xs tabular-nums" aria-label="Bench performance">
 						<div v-for="metric in benchMetrics" :key="metric.label" class="flex items-baseline gap-1.5" :title="metric.title">
 							<dt class="text-stone-400">{{ metric.label }}</dt>
@@ -92,7 +101,8 @@ const props = defineProps({
 	publishedSquad: { type: Object, default: null }, plans: { type: Array, default: () => [] },
 });
 defineEmits(['published', 'preview']);
-const canPreview = computed(() => props.plans.some((plan) => plan.gameweek === props.fixtureGameweek && plan.canPreview));
+const activePlan = computed(() => props.plans.find(plan => plan.gameweek === props.fixtureGameweek));
+const canPreview = computed(() => activePlan.value?.canPreview);
 const { variants } = useManagerPlannerDisplay(() => props.publishedSquad ?? props.squad, () => props.plans);
 const activeVariant = computed(() => variants.value.find((variant) => variant.key === (props.planningGameweek ? String(props.planningGameweek) : `published-${props.fixtureGameweek ?? 'current'}`)) ?? variants.value[0]);
 const variantOpacity = variant => variant.key === activeVariant.value.key ? 'z-10 opacity-100' : 'pointer-events-none opacity-0';

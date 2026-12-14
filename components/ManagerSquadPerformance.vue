@@ -1,5 +1,5 @@
 <template>
-  <dl class="grid grid-cols-6 gap-x-3 gap-y-1 sm:grid-cols-12 lg:grid-cols-7" aria-label="XI price, actual manager points and lineup performance">
+  <dl class="grid grid-cols-6 gap-x-3 gap-y-1 rounded-lg bg-[#101f3a] p-4 sm:grid-cols-12 lg:grid-cols-7 lg:px-6" aria-label="XI price, actual manager points and lineup performance">
     <div v-for="stat in summary" :key="stat.label" class="col-span-2 row-span-2 grid min-w-0 grid-rows-subgrid sm:col-span-4 lg:col-span-1 lg:row-span-3" :title="stat.title">
       <dt class="text-xs font-medium leading-4 text-stone-400">{{ stat.label }}</dt>
       <dd class="font-sans text-lg font-bold leading-6 tabular-nums" :class="stat.tone">{{ stat.value }}</dd>

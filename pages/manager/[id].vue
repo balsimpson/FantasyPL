@@ -1,5 +1,5 @@
 <template>
-	<main id="main-content" class="site-content-rail flex w-full min-w-0 flex-col gap-8 py-5 text-stone-50 sm:py-7">
+	<main id="main-content" class="site-content-rail flex w-full min-w-0 flex-col gap-6 pb-8 text-stone-50">
 		<section v-if="error" class="space-y-4 py-8" aria-live="polite">
 			<UAlert color="error" variant="soft" :title="managerErrorTitle" :description="managerErrorDescription" />
 			<div class="flex flex-wrap gap-3">
@@ -9,64 +9,64 @@
 		</section>
 
 		<template v-else-if="managerData">
-			<header class="flex flex-wrap items-center justify-between gap-4">
-				<div class="min-w-0">
-					<h1 id="manager-title" class="text-3xl font-black tracking-[-0.03em] text-white [overflow-wrap:anywhere] sm:text-4xl">{{ managerData.name }}</h1>
-					<p class="mt-1 text-sm text-stone-400">{{ managerDisplayName }} · Manager ID {{ id }}</p>
-					<dl class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-stone-400">
-						<div><dt class="inline">Season points </dt><dd class="ml-1 inline font-semibold tabular-nums text-lime-300">{{ formatNumber(managerData.summary_overall_points) }}</dd></div>
-						<div><dt class="inline">Overall rank </dt><dd class="ml-1 inline font-semibold tabular-nums text-white">{{ formatNumber(managerData.summary_overall_rank) }}</dd></div>
-						<div><dt class="inline">GW rank </dt><dd class="ml-1 inline font-semibold tabular-nums text-white">{{ formatNumber(managerData.summary_event_rank) }}</dd></div>
-					</dl>
+			<div class="-mx-4 sm:-mx-6 lg:-mx-8">
+				<ManagerScoreboard :manager="managerData" :manager-name="managerDisplayName" :squad="squadState" />
+				<div class="flex flex-wrap items-center justify-between gap-2 border-y border-white/10 bg-[#101f3a] px-4 py-2 sm:px-8">
+					<nav v-if="hasPicks" aria-label="Team sections" class="flex gap-3 text-xs font-bold text-primary sm:gap-5 sm:text-sm">
+						<a href="#planner" class="py-2 hover:underline">Planner</a>
+						<a href="#squad" class="py-2 hover:underline">Squad</a>
+						<a v-if="planner.selectedRecommendations.value?.suggestions?.length" href="#transfers" class="py-2 hover:underline">Transfers</a>
+					</nav>
+					<div class="flex items-center gap-1 md:ml-auto md:gap-2">
+						<ManagerShareButton :title="managerData.name" :url="canonicalUrl" />
+						<ManagerLeaguesPanel :leagues="decoratedClassicLeagues" :manager-name="managerDisplayName" />
+						<UButton to="/" icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" class="size-9 justify-center rounded-full border border-white/10 bg-white/[0.04] p-0 text-stone-300 hover:border-lime-300/30 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" aria-label="Back to home" />
+					</div>
+					<div class="flex flex-wrap items-center gap-2">
+						<ManagerTeamImageButton v-if="squadState?.startingXI?.length === 11" :key="`${id}-${managerData.current_event}`" :manager="managerData" :squad="squadState" />
+						<MyTeamControl :manager-id="id" :team-name="managerData.name" :manager-name="managerDisplayName" />
+					</div>
 				</div>
-				<div class="flex flex-wrap items-center gap-3">
-					<ManagerTeamImageButton v-if="squadState?.startingXI?.length === 11" :key="`${id}-${managerData.current_event}`" :manager="managerData" :squad="squadState" />
-					<MyTeamControl :manager-id="id" :team-name="managerData.name" :manager-name="managerDisplayName" />
-					<span class="inline-flex rounded-full border border-lime-300/40 px-2.5 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.08em] text-lime-300">GW {{ managerData.current_event }}</span>
-					<ManagerShareButton :title="managerData.name" :url="canonicalUrl" />
-					<ManagerLeaguesPanel :leagues="decoratedClassicLeagues" :manager-name="managerDisplayName" />
-					<UButton to="/" icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" class="size-9 justify-center rounded-full border border-white/10 bg-white/[0.04] p-0 text-stone-300 hover:border-lime-300/30 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" aria-label="Back to home" />
-				</div>
-			</header>
-			<HomeDeadlinePanel
-				:key="id"
-				:deadline="planner.deadline.value"
-				:gameweek="planner.deadlineGameweek.value"
-				:loading="isSquadLoading"
-				:error="Boolean(planner.error.value)"
-				:calendar-team="{ id, teamName: managerData.name }"
-				@expired="refresh"
-			/>
-			<div class="grid min-w-0 items-start gap-6 xl:grid-cols-[17rem_minmax(0,1fr)]">
-			<ManagerGameweekPlanner v-if="hasPicks" :published-gameweek="managerData.current_event"
+				<HomeDeadlinePanel
+					class="manager-deadline"
+					:key="id"
+					:deadline="planner.deadline.value"
+					:gameweek="planner.deadlineGameweek.value"
+					:loading="isSquadLoading"
+					:error="Boolean(planner.error.value)"
+					:calendar-team="{ id, teamName: managerData.name }"
+					@expired="refresh"
+				/>
+			</div>
+			<ManagerGameweekPlanner v-if="hasPicks" id="planner" tabindex="-1" :published-gameweek="managerData.current_event"
 				:gameweeks="planner.gameweeks.value" :plans="planner.plans.value" :rows="planner.rows.value"
 				:selected-plan="planner.selectedPlan.value"
 				:pending="isSquadLoading" :error="planner.error.value"
 				@select="planner.selectGameweek" @retry="refreshSquad" />
 
-				<ManagerSquadBoard v-if="hasPicks" :key="id" :squad="planner.displaySquad.value"
-					:planning-gameweek="planner.previewActive.value ? planner.selectedPlan.value?.gameweek : null"
-					:fixture-gameweek="planner.selectedPlan.value?.gameweek" :fixture-rows="planner.displayRows.value"
-					:published-gameweek="managerData.current_event" :gameweek-points="managerData.summary_event_points" :season-points="managerData.summary_overall_points"
-					:published-squad="squadState" :plans="planner.plans.value" @preview="planner.showPreview" @published="planner.showPublished" />
-				<section v-else-if="isSquadLoading" class="space-y-4 lg:col-start-1 lg:row-start-1" role="status" aria-label="Loading squad">
-					<USkeleton class="h-10 w-48" /><USkeleton class="h-[36rem] w-full rounded-2xl" />
-				</section>
-				<section v-else class="space-y-2 py-4 lg:col-start-1 lg:row-start-1">
-					<h2 class="text-xl font-bold text-white">Squad unavailable</h2>
-					<p class="text-sm text-stone-400">{{ squadError ? 'The squad could not load. Try again shortly.' : 'The squad for this manager is not available yet.' }}</p>
-					<UButton v-if="squadError" icon="i-lucide-refresh-cw" color="primary" variant="soft" @click="refreshSquad">Try again</UButton>
-				</section>
-			</div>
-			<ManagerTransferRecommendations v-if="planner.selectedRecommendations.value" :result="planner.selectedRecommendations.value" />
+			<ManagerSquadBoard v-if="hasPicks" id="squad" tabindex="-1" :key="id" :squad="planner.displaySquad.value"
+				:planning-gameweek="planner.previewActive.value ? planner.selectedPlan.value?.gameweek : null"
+				:fixture-gameweek="planner.selectedPlan.value?.gameweek" :fixture-rows="planner.displayRows.value"
+				:published-gameweek="managerData.current_event" :gameweek-points="managerData.summary_event_points" :season-points="managerData.summary_overall_points"
+				:published-squad="squadState" :plans="planner.plans.value" @preview="planner.showPreview" @published="planner.showPublished" />
+			<section v-else-if="isSquadLoading" class="space-y-4" role="status" aria-label="Loading squad">
+				<USkeleton class="h-10 w-48 motion-reduce:animate-none" /><USkeleton class="h-[36rem] w-full rounded-2xl motion-reduce:animate-none" />
+			</section>
+			<section v-else class="space-y-2 py-4">
+				<h2 class="match-heading">Squad unavailable</h2>
+				<p class="text-sm text-stone-400">{{ squadError ? 'The squad could not load. Try again shortly.' : 'The squad for this manager is not available yet.' }}</p>
+				<UButton v-if="squadError" icon="i-lucide-refresh-cw" color="primary" variant="soft" @click="refreshSquad">Try again</UButton>
+			</section>
+			<ManagerTransferRecommendations v-if="planner.selectedRecommendations.value" id="transfers" tabindex="-1" :result="planner.selectedRecommendations.value" />
+			<a v-if="hasPicks" class="self-center py-3 text-sm font-bold text-primary hover:underline" href="#planner">↑ Back to planner</a>
 		</template>
 
 		<section v-else class="space-y-6 py-4" role="status">
 			<p class="text-lg font-semibold text-stone-300">Loading your FPL team…</p>
 			<div class="grid grid-cols-2 gap-6 sm:grid-cols-4">
-				<USkeleton v-for="item in 4" :key="item" class="h-20 rounded-xl" />
+				<USkeleton v-for="item in 4" :key="item" class="h-20 rounded-xl motion-reduce:animate-none" />
 			</div>
-			<USkeleton class="h-48 w-full rounded-2xl" />
+			<USkeleton class="h-48 w-full rounded-2xl motion-reduce:animate-none" />
 		</section>
 	</main>
 </template>
@@ -250,3 +250,21 @@ const decoratedClassicLeagues = computed(() => {
 });
 
 </script>
+
+<style scoped>
+.manager-deadline {
+	border-radius: 0;
+	border-width: 0 0 1px;
+	padding: 0.75rem clamp(1rem, 3vw, 2rem);
+}
+@media (min-width: 860px) {
+	.manager-deadline {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 2rem;
+	}
+	.manager-deadline :deep(> div:first-child) { flex: 1; max-width: 36rem; }
+	.manager-deadline :deep(> div:last-child) { margin: 0; padding: 0; border: 0; }
+}
+</style>
