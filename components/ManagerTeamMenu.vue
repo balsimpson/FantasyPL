@@ -62,7 +62,7 @@
             />
           </li>
         </ol>
-        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#12213e] via-[#12213e]/80 to-transparent transition-opacity duration-200" :class="hasMoreTeams ? 'opacity-100' : 'opacity-0'" />
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-gradient-to-t from-[#12213e] via-[#12213e]/70 to-transparent transition-opacity duration-200" :class="hasMoreTeams ? 'opacity-100' : 'opacity-0'" />
       </div>
       <HomeManagerLookup class="bg-[#101f3a] p-5" @opened="open = false" />
     </template>
