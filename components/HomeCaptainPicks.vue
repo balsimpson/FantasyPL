@@ -1,5 +1,11 @@
 <template>
-  <div v-if="loading" :class="CAROUSEL_WIDE_COLUMNS" class="grid min-w-0 grid-flow-col gap-4 overflow-hidden" role="status" aria-label="Loading captain picks">
+  <div
+    v-if="loading"
+    :class="CAROUSEL_WIDE_COLUMNS"
+    class="grid min-w-0 grid-flow-col gap-4 overflow-hidden"
+    role="status"
+    aria-label="Loading captain picks"
+  >
     <USkeleton v-for="index in 3" :key="index" class="h-64 rounded-xl" />
   </div>
 
@@ -8,159 +14,87 @@
     <UButton color="neutral" variant="outline" @click="$emit('retry')">Try again</UButton>
   </div>
 
-  <div v-else>
-    <div
-      ref="sectionsTrack"
-      :class="CAROUSEL_WIDE_COLUMNS"
-      class="grid min-w-0 grid-flow-col gap-4 overflow-x-auto overscroll-x-contain pb-2 snap-x snap-mandatory focus-visible:outline-2 focus-visible:outline-primary"
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Captain, vice-captain, and differential picks"
-      tabindex="0"
-      @scroll.passive="updateActiveSection"
-      @keydown.left.self.prevent="scrollToSection(activeSection - 1)"
-      @keydown.right.self.prevent="scrollToSection(activeSection + 1)"
-    >
-    <section
-      v-for="section in sections"
-      :key="section.id"
-      class="min-w-0 snap-start"
-      :aria-labelledby="`captain-picks-${section.id}-title`"
-    >
-      <header class="mb-2 border-b border-white/10 pb-2">
-        <h2 :id="`captain-picks-${section.id}-title`" class="text-xl font-bold tracking-tight text-white">{{ section.title }}</h2>
-        <p v-if="section.description" class="mt-1 text-sm leading-5 text-stone-400">{{ section.description }}</p>
+  <div v-else id="picks" class="grid gap-6">
+    <section v-for="(list, group) in [picks.captains, picks.viceCaptains]" :key="group">
+      <header class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="match-heading">{{ group ? 'Vice-captain' : 'Captain' }} picks</h2>
+        <p class="text-xs text-stone-400 sm:text-base">
+          Expected points <template v-if="gameweek">· GW{{ gameweek }}</template>
+        </p>
       </header>
-
-      <ul v-if="section.players.length" class="divide-y divide-white/10" :aria-label="section.title">
-        <HomePlayerDiscoveryRow
-          v-for="(player, index) in section.players"
-          :key="player.id"
-          :player="player"
-          :team="getTeam(player)"
-          :rank="section.rankOffset + index + 1"
-          :priority="section.id === 'captains' && index === 0"
-          compact
-          :metric-label="section.metricLabel"
-          :metric-value="formatMetric(player, section.metricKey)"
-          :metric-unit="section.metricKey === 'ep_next' ? 'pts' : ''"
-        />
-      </ul>
-      <p v-else class="py-4 text-sm text-stone-400">{{ section.emptyMessage }}</p>
+      <ol v-if="list.length" class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
+        <li v-for="(player, i) in list" :key="player.id" class="min-w-0">
+          <NuxtLink
+            :to="getPlayerRoute(player)"
+            class="group flex h-full flex-col overflow-hidden rounded-xl bg-[#12213e] hover:text-primary"
+          >
+            <div class="kit" :style="{ '--club': getInstagramClubTheme(getTeam(player)?.code).primary }">
+              <span aria-hidden="true">0{{ i + 1 + group * 4 }}</span>
+              <PlayerPortrait :player="player" hover />
+              <PlayerDisciplineBadges
+                :yellow-cards="player.yellow_cards"
+                :red-cards="player.red_cards"
+                compact
+                class="absolute right-2 top-2"
+              />
+            </div>
+            <div class="flex grow flex-col p-3 lg:p-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="text-lg leading-tight [overflow-wrap:anywhere] lg:text-2xl">{{ player.web_name }}</strong
+                ><PlayerAge :player="player" compact />
+              </div>
+              <p class="mt-1 mb-3 text-xs text-stone-400 lg:text-base">
+                {{ getTeam(player)?.name }} · {{ ['', 'GKP', 'DEF', 'MID', 'FWD'][player.element_type] }}
+              </p>
+              <div class="mt-auto flex justify-between border-t border-white/10 pt-2 text-sm lg:text-xl">
+                <b class="text-primary">{{ player.ep_next }} pts</b> £{{ (player.now_cost / 10).toFixed(1) }}m
+              </div>
+            </div>
+          </NuxtLink>
+        </li>
+      </ol>
+      <p v-else class="text-stone-400">No further FPL expected points are available.</p>
     </section>
-    </div>
-    <div class="mt-2 flex items-center justify-between">
-      <p class="text-xs text-stone-400" aria-live="polite">{{ sections[activeSection]?.title }} · {{ activeSection + 1 }} of {{ sections.length }}</p>
-      <div class="flex items-center gap-1">
-        <CarouselArrowButton direction="previous" aria-label="Previous pick list" :disabled="activeSection === 0" @click="scrollToSection(activeSection - 1)" />
-        <CarouselArrowButton direction="next" aria-label="Next pick list" :disabled="activeSection === sections.length - 1" @click="scrollToSection(activeSection + 1)" />
-      </div>
-    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import CarouselArrowButton from "~/components/CarouselArrowButton.vue";
-import { CAROUSEL_WIDE_COLUMNS } from "~/utils/carousel-layout";
-import { getHomepageCaptainPicks, type ShortlistPlayer } from "~/utils/homepage-shortlist";
+import { getPlayerRoute } from '~/composables/usePlayerRoute'
+import { getInstagramClubTheme } from '~/utils/instagram-designs'
+import { CAROUSEL_WIDE_COLUMNS } from '~/utils/carousel-layout'
+import { getHomepageCaptainPicks, type ShortlistPlayer } from '~/utils/homepage-shortlist'
 
-const props = withDefaults(defineProps<{
-  players: ShortlistPlayer[];
-  teams: Record<string, any>[];
-  loading?: boolean;
-  error?: boolean;
-  gameweek?: number;
-}>(), { loading: false, error: false });
+const props = withDefaults(
+  defineProps<{
+    players: ShortlistPlayer[]
+    teams: Record<string, any>[]
+    loading?: boolean
+    error?: boolean
+    gameweek?: number
+  }>(),
+  { loading: false, error: false },
+)
 
-defineEmits(["retry"]);
+defineEmits(['retry'])
 
-const picks = computed(() => getHomepageCaptainPicks(props.players));
-const sectionsTrack = ref<HTMLElement | null>(null);
-const activeSection = ref(0);
-const scrollToSection = (index: number) => {
-  const track = sectionsTrack.value;
-  if (!track) return;
-  const targetIndex = Math.max(0, Math.min(index, sections.value.length - 1));
-  const target = track.children[targetIndex] as HTMLElement | undefined;
-  if (!target) return;
-  const first = track.children[0] as HTMLElement;
-  const next = track.children[1] as HTMLElement | undefined;
-  let left = target.offsetLeft - first.offsetLeft;
-  if (targetIndex < activeSection.value && left >= track.scrollLeft - 1) {
-    left = track.scrollLeft - (next ? next.offsetLeft - first.offsetLeft : first.offsetWidth);
-  }
-  activeSection.value = targetIndex;
-  track.scrollTo({
-    left: Math.max(0, left),
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-  });
-};
-const updateActiveSection = () => {
-  const track = sectionsTrack.value;
-  if (!track) return;
-  if (track.scrollWidth <= track.clientWidth + 1 || track.scrollLeft <= 1) {
-    activeSection.value = 0;
-    return;
-  }
-  if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 1) {
-    activeSection.value = sections.value.length - 1;
-    return;
-  }
-  const first = track.children[0] as HTMLElement;
-  let nearestIndex = 0;
-  let nearestDistance = Number.POSITIVE_INFINITY;
-  Array.from(track.children).forEach((child, index) => {
-    const distance = Math.abs((child as HTMLElement).offsetLeft - first.offsetLeft - track.scrollLeft);
-    if (distance < nearestDistance) {
-      nearestIndex = index;
-      nearestDistance = distance;
-    }
-  });
-  activeSection.value = nearestIndex;
-};
-const sections = computed(() => {
-  return [
-    {
-      id: "captains",
-      title: "Captain picks",
-      description: "",
-      players: picks.value.captains,
-      rankOffset: 0,
-      metricKey: "ep_next",
-      metricLabel: "expected points",
-      emptyMessage: "FPL expected points are not available right now.",
-    },
-    {
-      id: "vice-captains",
-      title: "Vice-captain picks",
-      description: "",
-      players: picks.value.viceCaptains,
-      rankOffset: 4,
-      metricKey: "ep_next",
-      metricLabel: "expected points",
-      emptyMessage: "No further players have an FPL expected-points estimate.",
-    },
-    {
-      id: "differentials",
-      title: "Differential picks",
-      description: "",
-      players: picks.value.differentials,
-      rankOffset: 0,
-      metricKey: "selected_by_percent",
-      metricLabel: "owned",
-      emptyMessage: "No low-owned players with recent form are available.",
-    },
-  ];
-});
-
-const getTeam = (player: ShortlistPlayer) => props.teams.find((team) => team.id === player.team) || null;
-
-const formatMetric = (player: ShortlistPlayer, key: string) => {
-  const value = Number(player[key]);
-  if (!Number.isFinite(value)) return "Unavailable";
-  if (key === "selected_by_percent") {
-    return `${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(value)}%`;
-  }
-  return new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(value);
-};
+const picks = computed(() => getHomepageCaptainPicks(props.players))
+const getTeam = (player: ShortlistPlayer) => props.teams.find((team) => team.id === player.team)
 </script>
+<style scoped>
+.kit {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.4;
+  overflow: hidden;
+  background: linear-gradient(120deg, #10203d, var(--club));
+  container-type: inline-size;
+}
+.kit > span:first-child {
+  position: absolute;
+  top: -5%;
+  left: 3%;
+  color: #fff2;
+  font: 400 62cqw/1.2 var(--match-face);
+}
+</style>

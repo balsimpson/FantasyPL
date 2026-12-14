@@ -1,7 +1,7 @@
 <template>
   <div class="group relative row-span-6 grid min-w-0 grid-rows-subgrid overflow-hidden rounded-xl bg-[#0b2119] text-white ring-1" :class="comparedPick ? 'ring-lime-300/40' : 'ring-white/10'">
     <component :is="comparedPick ? 'button' : NuxtLink" :type="comparedPick ? 'button' : undefined" :to="comparedPick ? undefined : getPlayerRoute(frontPick.element)" class="row-span-6 grid min-w-0 grid-rows-subgrid text-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime-300" :aria-label="comparedPick ? `Compare ${name(frontPick.element)} with ${name(backPick.element)}` : `Open ${name(frontPick.element)} profile`" @click="comparedPick && $emit('compare', pick)">
-      <span class="relative block aspect-[4/4.6] w-full bg-[#101216]">
+      <span class="relative block aspect-[4/4.6] w-full bg-[#12213e]">
         <span v-if="comparedPick" class="absolute bottom-0 left-0 h-[88%] w-[70%] opacity-75"><PlayerPortrait :player="backPick.element" :alt="name(backPick.element)" /></span>
         <span class="absolute bottom-0 h-full" :class="comparedPick ? 'right-0 w-[75%]' : 'inset-x-0 w-full'"><PlayerPortrait :player="frontPick.element" :alt="name(frontPick.element)" /></span>
         <PlayerDisciplineBadges :yellow-cards="frontPick.element.yellow_cards" :red-cards="frontPick.element.red_cards" compact class="absolute bottom-1 left-1 z-10" />

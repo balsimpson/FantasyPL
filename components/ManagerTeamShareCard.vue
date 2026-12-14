@@ -22,7 +22,7 @@ const stats = computed(() => [
   <div class="flex h-[960px] w-[540px] flex-col gap-4 bg-[var(--share-canvas)] p-6 font-sans text-[var(--share-ink)]" :style="{ '--share-canvas': theme.canvas, '--share-ink': theme.ink, '--share-paper': theme.paper }">
     <header class="shrink-0">
       <div class="mb-4 flex items-center justify-between text-sm font-semibold">
-        <span class="font-black">FPL Insights</span>
+        <span class="font-black">SportSync</span>
         <span class="rounded-full bg-[var(--share-ink)] px-3 py-1 text-[var(--share-paper)]">GW {{ manager.current_event }}</span>
       </div>
       <h2 class="font-black leading-tight tracking-tight [overflow-wrap:anywhere]" :class="manager.name.length > 30 ? 'text-[28px]' : 'text-[38px]'">{{ manager.name }}</h2>

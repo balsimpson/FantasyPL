@@ -1,8 +1,43 @@
-# FPL Insights design direction
+# SportSync · Matchday design system
 
-Updated: 27 October 2026.
+Updated: 14 December 2026. This system supersedes earlier public palette, typography and layout notes. Dated implementation records below retain their original context.
 
-This document defines the shared FPL Insights visual direction and site content rail, with the homepage as its primary reference. It keeps the current identity and describes how the homepage should feel as one connected decision path. It does not replace [HOMEPAGE_UX_PLAN.md](HOMEPAGE_UX_PLAN.md), which owns section order, behavior, affected files, and implementation status.
+Use this system on the public site, search and menus, editor chrome, articles, install identity and share labels. [HOMEPAGE_UX_PLAN.md](HOMEPAGE_UX_PLAN.md) owns section order, ranking, data behavior and verification.
+
+## Matchday foundations
+
+- `layouts/default.vue` scopes `assets/css/main.css` to `html.matchday`, including teleports. Navy `#081329` is the field, `#101f3a` the control rail, `#12213e` the player surface, `#283958` a divider. White leads, `#b6c6e2` supports. Use electric blue `#295aff` for broadcast graphics and `#ffe94d` for primary actions, progress and focus. Mint `#57edbf` and coral `#ff9087` accompany labelled transfer directions. Keep the pitch green and user-created wallpaper palettes intact.
+- `.wordmark` pairs bold italic SportSync with two yellow stripes skewed −23°. `public/sportsync.svg` is the standalone install mark. `.match-cta` uses navy on yellow. Use `--match-face` (local Anton, Impact fallback) at regular weight, uppercase, tight leading for names, display stats and `.match-heading` (26–46px). Public Sans supports reading, tables, labels and controls. Use tabular figures. Never cut off names.
+- The broadcast spans the 1280px rail. Layer stripes and fine concentric rings behind a bottom-aligned PL cutout. Use cobalt for captains, purple for differentials, teal for buys, orange for price or availability, red for live and review. Rank numerals sit behind portraits on club washes. Four across becomes two below 640px; trends and editorial covers stack on small screens. Keep search and team actions visible as links collapse below 1024px. Reuse the rail on directories, profiles and reading pages.
+- One six-second progress animation drives each horizontal transition. Pause holds progress and photo motion. Manual selection, directional keys, Home/End, focus inside the feature and horizontal swipes stop autoplay. Respect reduced motion with static selection; avoid vertical gesture capture. Only the current CTA should be reachable.
+- Show real FPL evidence: live fixtures and provisional leaders, post-match points, midweek market movement, then captain and injury updates near lock. Use published article snapshots for The Gameweek Edit. Never invent missing scores, availability, portraits, or price movement. Keep scores timestamped and distinct from the bootstrap refresh. See the homepage plan for lifecycle thresholds.
+
+## Matchday components
+
+These are the primary public Matchday building blocks. Reuse or extend them before adding new equivalents.
+
+| Component | Responsibility |
+| --- | --- |
+| `layouts/default.vue`, `components/AppFooter.vue` | Navy sticky shell, `.wordmark`, desktop links, Teams menu, header search, `My team` CTA, mobile navigation, footer. Public pages inherit these. |
+| `components/MatchdayHero.vue` | Horizontal feature carousel: gradient slides, stripes, concentric rings, animated cutout, six-second progress, manual tabs, pause, keyboard, swipe. |
+| `composables/useMatchday.ts`, `utils/matchday.ts`, `server/api/matchday.get.ts` | Phase selection, cached live scores and provisional standouts that feed the hero and live strip. |
+| `components/HomeDeadlinePanel.vue`, `components/CalendarSubscribeActions.vue` | Flat deadline strip with GW badge, live Days/Hours/Min/Sec countdown, and FPL calendar subscription. |
+| `components/HomeCaptainPicks.vue` | Ranked captain and vice-captain portrait cards with club washes, rank numerals and expected points. |
+| `components/HomeTeamPlanner.vue`, `components/HomeManagerLookup.vue` | Blue planner panel with Team ID lookup and player portraits; reused larger on `/manager`. |
+| `components/HomeTransferTargets.vue`, `components/HomeTradeRecommendations.vue` | Recommended buys and sell/buy trades from stored snapshots. |
+| `components/HomePlayerTrends.vue`, `components/HomePlayerDiscoveryRow.vue` | Transfer trends (most bought, most sold) and differentials. |
+| `components/HomeFixtureList.vue` | Upcoming fixtures with real club crests, kickoff and difficulty. |
+| `components/GameweekEdit.vue` | Published-only Gameweek Edit covers with article snapshot imagery. |
+| `components/GameWeekCardNew.vue` | Gameweek recap summary with chip plays and most-captained spotlights. |
+| `components/PlayerPortrait.vue`, `components/PlayerAge.vue`, `components/PlayerDisciplineBadges.vue`, `components/PlayerWatchlistButton.vue` | Shared portrait framing, age badge, card counts and watchlist control used across public pages. |
+
+## Motion
+
+Motion is restrained and purposeful. The hero uses one six-second progress animation to drive each horizontal transition and a small portrait `arrive` animation; both pause together and both stop under reduced motion. Section and workspace reveals use short `wp-rise`-style fades with per-item delays. Do not add looping decorative motion, parallax or scroll-jacking. Respect `prefers-reduced-motion` by showing a static selection and disabling transitions, and keep the pause control hidden when motion is reduced.
+
+## Content lifecycle
+
+The hero and homepage sections vary automatically with the real gameweek phase: live match scores and bonus standouts during play; post-match review and top performers after the last fixture; midweek transfers, differentials and price changes between gameweeks; captain and injury updates near the deadline. `utils/matchday.ts` owns the thresholds. Never invent missing scores, availability, portraits or price movement; omit unavailable features and fall back to the next useful one. Live FPL scores are timestamped and kept distinct from the cached bootstrap refresh.
 
 ## Design goal
 
@@ -37,7 +72,7 @@ Use one heading per section and a consistent hierarchy of heading, short context
 3. **Resume saved choices.** Use the shared header Watchlist link to reach saved players. There is no separate saved-player section on the homepage.
 4. **Compare players.** Open the shared full-screen player search from the header. Its filters, ranking context, portrait grid, and automatic/manual loading should read as one tool.
 5. **Scan fixture runs.** Group fixtures by gameweek and make home/away, opponent, kickoff, and difficulty easy to scan. Use actual short club names, not abbreviations that look like internal codes.
-6. **Show recent analysis when ready.** Place real published articles after fixtures when the homepage integration exists. Do not leave an empty editorial section or filler content.
+6. **Show recent analysis.** Place the latest published articles after fixtures, with an honest unavailable state and a link to the archive.
 7. **Review the gameweek.** Put recap values and captain information after the actionable tools. Keep the recap compact and clearly tied to the relevant gameweek.
 
 ## Spacing and section rhythm
@@ -46,13 +81,13 @@ Use a small, repeatable spacing scale. Keep a clear gap between sections and a t
 
 Use dividers only when they help separate related data, such as values in a compact stat row. Avoid repeated full-width rules, thick accent borders, and nested rounded panels. Use a single surface for a data group instead of a card inside a card.
 
-The shared next-deadline panel follows the owner's selected option 1 (24 October 2026): flat charcoal, a fine border, an outlined lime gameweek badge, and white countdown digits with lime seconds. Fine vertical dividers separate the four time units. The date and timer sit side by side when space allows and stack on mobile. A compact calendar row opens the subscription picker. The homepage, watchlist and manager page share this component. See [HOMEPAGE_UX_PLAN.md](HOMEPAGE_UX_PLAN.md#deadline-and-manager-lookup).
+The shared next-deadline panel uses a navy background, yellow gameweek badge and seconds, fine dividers, a local date and a calendar picker. On the homepage it joins the feature controls as a flat strip. See [HOMEPAGE_UX_PLAN.md](HOMEPAGE_UX_PLAN.md#deadline-and-manager-lookup).
 
 Section headings should share the same size, weight, and placement. Descriptions should stay short and use the same muted text treatment. Put section actions in a consistent position so visitors can find them quickly.
 
 ## Color and type
 
-Keep the existing dark charcoal background, Public Sans typography, and FPL lime accent. Use lime for primary actions, selected states, and small emphasis. Keep most labels neutral so the page does not become a wall of bright text.
+Use the Matchday foundations above. Existing lime utility slots on public controls map to Matchday yellow. Keep most labels neutral.
 
 Club and kit colors belong inside player-specific content, where they help identify a club or add character to a portrait card. They should not change the color of the whole page or make unrelated sections compete. Keep text contrast high on all club-colored areas.
 
@@ -77,6 +112,8 @@ Carousel previous/next controls use `components/CarouselArrowButton.vue`: a 32px
 The desktop and mobile layouts use the same reading order and content rail. Desktop may place related controls side by side, but mobile stacks them without moving the primary search below secondary content. The `/manager` landing page uses the homepage team planner as a larger opening panel, with the Team ID form first and the player portraits beside it on desktop and below it on mobile.
 
 Carousels should make their direction and next item clear. Use the shared Tailwind sizing in `utils/carousel-layout.ts` to reveal part of the next item when more content exists. Portrait-card and main fixture rails show at most three full cards at the widest size; comparison cards and captain lists keep wider slides. Player-card fixtures stay in three fixed columns, using official three-letter club names when narrow, with aligned difficulty-bar bottoms and no visible difficulty fractions. Recommended buys use one statistics row with a 24px lead value and 18px supporting values; their reasons use fixed two-line semibold monospace text. Avoid nested horizontal scrolling. Controls must remain reachable by touch and keyboard. Detailed checks are in [HOMEPAGE_UX_PLAN.md](HOMEPAGE_UX_PLAN.md).
+
+**Workspace headings (14 December 2026).** The global Matchday `h1` treatment (`.matchday main h1:not(.sr-only)`) skips any heading marked `.workspace-title`. Specialized full-height workspaces such as the wallpaper studio keep a compact Anton heading so a long single word does not break mid-word in a narrow column. `.workspace-title` sets the face, case and an `overflow-wrap: normal` value. Local production build passed. In the browser the wallpaper heading rendered `PLAYER WALLPAPERS` on one line at 30.4px inside its 272px column with no overflow; other page headings kept the large treatment.
 
 **Manager pitch perspective (25 October 2026).** `components/ManagerPitchSurface.vue` draws a projected SVG field with perspective markings, broad subtle turf bands, and darker distant grass. The owner's follow-up increases convergence to a far-end width of 70% on desktop and 89% on mobile, compresses distant field space, and lowers the far edge so forwards protrude above it. `ManagerSquadBoard.vue` has a transparent, borderless pitch wrapper, with upright portraits and full labels in position-specific rows. Your squad, the labelled lime formation, and unboxed Pitch/Gallery controls share one header; a lime underline marks the selected view. Compact `PlayerCardPick.vue` portraits have grounding shadows and a small hover/focus lift with a highlighted nameplate; reduced-motion preferences disable the lift. Badges, prices, points, bench, and Gallery remain available.
 

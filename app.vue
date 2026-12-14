@@ -12,11 +12,11 @@ import { getPublicSiteOrigin } from "~/utils/site-url";
 const config = useRuntimeConfig();
 const origin = getPublicSiteOrigin(config.public.SITE_URL);
 const socialImage = `${origin}/og-transfer-count.png`;
-const socialImageAlt = "FPL Insights: Make your next transfer count. Player stats and fixtures, in one place.";
+const socialImageAlt = "SportSync: Make your next transfer count. Player stats and fixtures, in one place.";
 
 useSeoMeta({
 	ogType: "website",
-	ogSiteName: "FPL Insights",
+	ogSiteName: "SportSync",
 	ogImage: socialImage,
 	ogImageAlt: socialImageAlt,
 	ogImageWidth: 1733,

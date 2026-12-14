@@ -10,7 +10,7 @@
     <ManagerPlayerFixture v-if="!compact" :matches="matches" :available="fixturesAvailable" />
   </div>
   <button v-else type="button" class="group relative h-full w-full min-w-0 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300"
-    :class="compact ? 'row-span-5 grid grid-rows-subgrid' : 'flex flex-col overflow-hidden rounded-xl border border-lime-300/30 bg-[#101216]'"
+    :class="compact ? 'row-span-5 grid grid-rows-subgrid' : 'flex flex-col overflow-hidden rounded-xl border border-lime-300/30 bg-[#12213e]'"
     :aria-label="`Compare ${name(frontPick.element)} with ${name(backPick.element)}`" @click="$emit('compare', pick)">
     <span class="relative block w-full shrink-0" :class="compact ? 'row-start-1 h-18 sm:h-24' : 'aspect-[4/4.6] p-2'">
       <span class="absolute bottom-0 left-0 z-0 h-[88%] w-[70%] opacity-75"><PlayerPortrait :player="backPick.element" :alt="name(backPick.element)" /></span>

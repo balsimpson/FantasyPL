@@ -34,8 +34,8 @@ const modalContent = computed(() => ({
   style: { transformOrigin: `${origin.value.x}px ${origin.value.y}px` },
 }));
 const modalUi = {
-  content: "min-h-dvh bg-[#050608] text-stone-50",
-  header: "sticky top-0 z-30 h-14 min-h-14 shrink-0 border-b border-white/10 bg-[#0b0d10] px-4 py-3 sm:px-6",
+  content: "min-h-dvh bg-[#081329] text-stone-50",
+  header: "sticky top-0 z-30 h-14 min-h-14 shrink-0 border-b border-white/10 bg-[#101f3a] px-4 py-3 sm:px-6",
   body: "min-w-0 px-0 py-4 sm:py-6",
 };
 const focusPlayerSearch = () => {

@@ -1,5 +1,5 @@
 <template>
-  <UPopover v-model:open="open" :content="{ align: 'end' }" :ui="{ content: 'w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-white/20 bg-[#181d1c] p-0 text-stone-100 ring-0' }">
+  <UPopover v-model:open="open" :content="{ align: 'end' }" :ui="{ content: 'w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-white/20 bg-[#12213e] p-0 text-stone-100 ring-0' }">
     <UButton
       color="neutral"
       variant="ghost"
@@ -43,7 +43,7 @@
           </li>
         </ol>
       </section>
-      <HomeManagerLookup class="bg-[#101514] p-5" @opened="open = false" />
+      <HomeManagerLookup class="bg-[#101f3a] p-5" @opened="open = false" />
     </template>
   </UPopover>
 </template>

@@ -16,12 +16,12 @@
             type="text"
             inputmode="numeric"
             autocomplete="off"
-            :placeholder="homepage ? undefined : 'e.g. 123456'"
+            placeholder="e.g. 123456"
             :aria-describedby="managerError ? undefined : helpId"
             class="h-11 min-w-0 flex-1"
             :ui="{
               root: 'h-11 w-full min-w-0 flex-1',
-              base: 'h-11 w-full rounded-md border border-white/25 bg-[#181d1c] px-3 text-base font-medium text-white shadow-none ring-0 placeholder:text-stone-500 hover:border-white/40 hover:bg-[#202624] hover:text-white focus:border-lime-300 focus:bg-[#181d1c] focus:text-white focus:ring-2 focus:ring-lime-300/25'
+              base: 'h-11 w-full rounded-md border border-white/25 bg-[#12213e] px-3 text-base font-medium text-white shadow-none ring-0 placeholder:text-stone-500 hover:border-white/40 hover:bg-[#202624] hover:text-white focus:border-lime-300 focus:bg-[#12213e] focus:text-white focus:ring-2 focus:ring-lime-300/25'
             }"
             @input="managerError = ''"
           />

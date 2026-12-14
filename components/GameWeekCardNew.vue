@@ -27,7 +27,7 @@
         :to="captain.player ? getPlayerRoute(captain.player) : undefined"
         :style="captain.player ? captainStyle(captain.player) : undefined"
         class="group relative isolate flex min-h-72 min-w-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">
-        <div aria-hidden="true" class="absolute inset-x-0 top-6 bottom-0 -z-10 overflow-hidden rounded-2xl border border-white/10 bg-[#101216]">
+        <div aria-hidden="true" class="absolute inset-x-0 top-6 bottom-0 -z-10 overflow-hidden rounded-2xl border border-white/10 bg-[#12213e]">
           <div v-if="captain.player" class="absolute inset-0" :class="index === 1 ? 'bg-[linear-gradient(235deg,var(--club-wash),transparent_72%)]' : 'bg-[linear-gradient(125deg,var(--club-wash),transparent_72%)]'" />
         </div>
         <img v-if="captain.player" :src="playerImage(captain.player)" :alt="captain.player.web_name" width="260" height="330" loading="lazy" decoding="async"

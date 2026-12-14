@@ -21,7 +21,7 @@ Read the relevant existing document before proposing work or creating another pl
 | [AGENTS.md](AGENTS.md) | Repository-wide working rules, boundaries, and pointers to topic documents |
 | [SITE_GROWTH_AUDIT.md](SITE_GROWTH_AUDIT.md) | Site-wide growth priorities, original audit evidence, and discovery/data/retention findings outside the dedicated plans |
 | [IMPROVE_SEO.md](IMPROVE_SEO.md) | Phased SEO implementation, indexing measurement, fixture/club/player discovery pages, structured data, cross-page links and SEO verification evidence |
-| [DESIGN.md](DESIGN.md) | Homepage visual direction, shared content width, spacing, and presentation rules |
+| [DESIGN.md](DESIGN.md) | SportSync Matchday design system for all public routes, tokens, motion, responsive layout, and manager presentation rules |
 | [HOMEPAGE_UX_PLAN.md](HOMEPAGE_UX_PLAN.md) | Homepage structure, behavior, affected files, implementation checklist, and homepage verification evidence |
 | [BLOG_GROWTH_PLAN.md](BLOG_GROWTH_PLAN.md) | Blog, editorial, admin publishing, and article acquisition requirements and implementation status |
 | [Article visual cards](docs/ARTICLE_VISUAL_CARDS.md) | Supported article data visuals, evidence rules, selection guidance, and implementation status |
@@ -44,7 +44,7 @@ When generating or editing article visuals, follow [docs/ARTICLE_VISUAL_CARDS.md
 
 ## Product direction and scope
 
-The repository is **FantasyPL**. The current public header displays FantasyPL, while metadata and the footer use FPL Insights. Keep existing names, domain, assets, and color identity unless a rebrand is requested.
+The repository is **FantasyPL**. The public brand is **SportSync**. Follow the Matchday system in [DESIGN.md](DESIGN.md) on every public surface including teleported controls. Keep the origin, existing route contracts, and historical identifiers stable. The admin and scheduler artwork have independent styling.
 
 The working audience is casual or newer Fantasy Premier League managers who need understandable decisions backed by visible numbers. The README supports this direction, but the owner has not finalized the audience. Help visitors find a player, understand relevant stats and fixtures, and return before another gameweek deadline.
 
@@ -70,6 +70,8 @@ This project uses root-level Nuxt directories. Follow that structure instead of 
 | Location | Responsibility |
 | --- | --- |
 | `pages/index.vue` | Homepage composition: deadline, captain picks, recommendations, player trends, fixtures, and recap; consumes the homepage-only data projection |
+| `components/MatchdayHero.vue`, `composables/useMatchday.ts`, `utils/matchday.ts`, `server/api/matchday.get.ts` | Accessible rotating highlights, FPL phase selection, cached scores and provisional standouts. Keep live requests independent of the SSR shortlist and suppress missing evidence. |
+| `components/GameweekEdit.vue`, `server/api/articles/index.get.ts` | Compact published-only Gameweek Edit with article snapshot imagery |
 | `components/Home*.vue`, `components/GameWeekCardNew.vue` | Homepage sections and shared search content, including portrait cards, six upcoming matchups, three-gameweek player fixture runs, and recap |
 | `composables/useHomepageShortlist.ts`, `utils/homepage-shortlist.ts` | Full-catalog price/position filtering, stat ranking, rule-based player trends, and gameweek/fixture grouping |
 | `utils/carousel-layout.ts` | Shared public carousel sizing that reserves a preview of the next item; player-card fixture runs use a fixed grid instead |
@@ -95,7 +97,7 @@ This project uses root-level Nuxt directories. Follow that structure instead of 
 | `pages/watchlist.vue`, `components/PlayerWatchlistCard.vue` | Browser-local saved-player experience, filters, fixture runs, and player-history cards |
 | `layouts/default.vue`, `components/AppFooter.vue` | Shared public shell, sticky navigation, and footer; public pages inherit these by default, while admin uses its separate layout |
 | `components/PlayerSearchSurface.vue`, `composables/usePlayerSearchSurface.ts`, `composables/usePlayerSearchData.ts` | One layout-owned public player search, shared opening state and origin, and on-demand data that reuses loaded homepage/watchlist snapshots |
-| `assets/css/main.css` | Tailwind/Nuxt UI imports, Public Sans, and green palette |
+| `assets/css/main.css` | Tailwind/Nuxt UI, public Matchday tokens, self-hosted Anton display face, Public Sans and shared rail |
 | `components/CalendarSubscribeActions.vue`, `components/ManagerCalendarForm.vue`, `components/ManagerCalendarAgenda.vue`, `components/ManagerCalendarFormat.vue`, `composables/useManagerCalendarSubscription.ts` | Shared team picker, calendar entry tags, a live player fixture preview, and calendar subscription controls for the deadline panel and gameweek heading |
 | `shared/manager-calendar-format.ts` | Match title fields, order and formatting shared by the preview and subscription feed |
 | `server/utils/manager-calendar.ts`, `server/routes/calendar/managers/[id]/team.ics.get.ts` | Manager-specific deadline and fixture subscriptions from public FPL picks. See [HOMEPAGE_UX_PLAN.md](HOMEPAGE_UX_PLAN.md#deadline-and-manager-lookup) |

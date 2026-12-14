@@ -1,14 +1,14 @@
 <template>
 	<article
 		ref="cardRoot"
-		class="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101216] text-white shadow-[0_18px_48px_-32px_rgba(0,0,0,0.9)]"
+		class="relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12213e] text-white shadow-[0_18px_48px_-32px_rgba(0,0,0,0.9)]"
 		:style="cardStyle"
 	>
 		<div class="relative">
 			<NuxtLink
 				:to="playerRoute"
 				:aria-label="`Open ${playerName} profile`"
-				class="group relative block aspect-[16/10] overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#101216_72%)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--club-light)]"
+				class="group relative block aspect-[16/10] overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#12213e_72%)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--club-light)]"
 			>
 				<div aria-hidden="true" class="absolute inset-0 opacity-35" :style="pitchStyle">
 					<div class="absolute inset-x-[12%] top-[12%] bottom-0 rounded-t-[50%] border border-white/15" />

@@ -1,6 +1,6 @@
 <template>
-  <section aria-labelledby="player-profile-title" class="overflow-hidden rounded-2xl border border-white/10 bg-[#101216] text-white md:grid md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]" :style="cardStyle">
-    <header class="relative isolate flex min-h-80 flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#101216_85%)] p-5 sm:min-h-96 sm:p-7 md:min-h-full">
+  <section aria-labelledby="player-profile-title" class="overflow-hidden rounded-2xl border border-white/10 bg-[#12213e] text-white md:grid md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]" :style="cardStyle">
+    <header class="relative isolate flex min-h-80 flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#12213e_85%)] p-5 sm:min-h-96 sm:p-7 md:min-h-full">
       <img :src="playerImageSrc" :alt="playerFullName" width="440" height="560" fetchpriority="high" decoding="async"
         class="absolute inset-0 -z-20 h-full w-full object-contain object-bottom" @error="useFallbackImage" />
       <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(5,7,10,0.35),transparent_35%,rgba(5,7,10,0.92))]" />

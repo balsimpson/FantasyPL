@@ -1,5 +1,5 @@
 export const SCHEMA_CONTEXT = "https://schema.org";
-export const SITE_NAME = "FantasyPL";
+export const SITE_NAME = "SportSync";
 export const SITE_ALTERNATE_NAME = "FPL Insights";
 export const SITE_LOGO_PATH = "/FPL_logo.png";
 export const SITE_LOGO_SIZE = 512;

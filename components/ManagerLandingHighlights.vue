@@ -2,7 +2,7 @@
   <section v-if="article || pick" aria-labelledby="manager-highlights-title" class="grid min-w-0 gap-4">
     <h2 id="manager-highlights-title" class="text-xl font-bold tracking-tight text-white">Before your next deadline</h2>
     <div class="grid gap-4" :class="article && pick ? 'lg:grid-cols-2' : undefined">
-      <article v-if="trade" class="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#141b18]">
+      <article v-if="trade" class="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#234de5]">
         <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-5">
           <h3 class="text-base font-bold text-white">Recommended trade</h3>
           <p class="text-xs text-stone-400"><strong class="text-base font-bold tabular-nums text-lime-300">{{ pointsChange }}</strong> expected pts · GW {{ tradeGameweek }}</p>
@@ -14,7 +14,7 @@
             <span class="text-base font-bold leading-tight text-white [overflow-wrap:anywhere] group-hover:text-lime-300 sm:text-lg">{{ player.web_name }}</span>
             <span class="mt-1 text-xs tabular-nums text-stone-300">£{{ (player.now_cost / 10).toFixed(1) }}m <span aria-hidden="true">·</span> {{ Number(player.ep_next).toFixed(1) }} expected pts</span>
           </NuxtLink>
-          <span aria-hidden="true" class="pointer-events-none absolute left-1/2 top-1/2 z-10 grid size-8 -translate-1/2 place-items-center rounded-full border border-lime-300/30 bg-[#141b18] text-lime-300">
+          <span aria-hidden="true" class="pointer-events-none absolute left-1/2 top-1/2 z-10 grid size-8 -translate-1/2 place-items-center rounded-full border border-lime-300/30 bg-[#234de5] text-lime-300">
             <UIcon name="i-lucide-arrow-right" class="size-4" />
           </span>
         </div>
@@ -24,7 +24,7 @@
         </div>
       </article>
 
-      <article v-else-if="differential" class="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#141b18]">
+      <article v-else-if="differential" class="min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#234de5]">
         <header class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-4 py-3 sm:px-5">
           <h3 class="text-base font-bold text-white">Differential pick</h3>
           <p class="text-xs text-stone-400">Gameweek {{ gameweek }}</p>
@@ -48,8 +48,8 @@
         </NuxtLink>
       </article>
 
-      <article v-if="article" class="grid min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#141b18] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
-        <div class="flex items-center bg-[#10241c]">
+      <article v-if="article" class="grid min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#234de5] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
+        <div class="flex items-center bg-[#10216b]">
           <img :src="getArticlePreviewPath(article.slug)" alt="" width="1200" height="630" loading="lazy" decoding="async" class="aspect-[1200/630] w-full object-contain" />
         </div>
         <div class="min-w-0 p-4 sm:p-5">

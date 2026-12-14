@@ -131,7 +131,7 @@ defineExpose({ surface, getArtwork: () => host.value?.querySelector<HTMLElement>
             type="button"
             :aria-label="`Select ${item.label}`"
             :aria-pressed="selectedId === item.id"
-            class="absolute touch-none rounded-[2px] outline-none transition-[box-shadow] duration-150 hover:shadow-[inset_0_0_0_1.5px_rgba(200,255,61,0.75)] focus-visible:shadow-[inset_0_0_0_2px_#c8ff3d]"
+            class="absolute touch-none rounded-[2px] outline-none transition-[box-shadow] duration-150 hover:shadow-[inset_0_0_0_1.5px_rgba(41,90,255,0.75)] focus-visible:shadow-[inset_0_0_0_2px_#ffe94d]"
             :class="dragging && selectedId === item.id ? 'cursor-grabbing' : 'cursor-grab'"
             :style="{ ...pct(item), zIndex: item.z + 60 }"
             @focus="canvas.selectedId.value = item.id"
@@ -139,7 +139,7 @@ defineExpose({ surface, getArtwork: () => host.value?.querySelector<HTMLElement>
             @dblclick="canvas.openGroup(item.id)"
           />
           <div v-for="guide in guides" :key="`${guide.axis}:${guide.value}`" class="pointer-events-none absolute z-[170] bg-[#ff3dbb]" :class="guide.axis === 'x' ? 'inset-y-0 w-px' : 'inset-x-0 h-px'" :style="guide.axis === 'x' ? { left: `${guide.value / WALLPAPER_WIDTH * 100}%` } : { top: `${guide.value / WALLPAPER_HEIGHT * 100}%` }" />
-          <div v-if="selected" class="pointer-events-none absolute z-[180] shadow-[0_0_0_2px_#c8ff3d,0_0_0_4px_rgba(0,0,0,0.35)]" :style="pct(selected)">
+          <div v-if="selected" class="pointer-events-none absolute z-[180] shadow-[0_0_0_2px_#ffe94d,0_0_0_4px_rgba(0,0,0,0.35)]" :style="pct(selected)">
             <button
               v-for="corner in corners"
               :key="corner.id"
@@ -148,7 +148,7 @@ defineExpose({ surface, getArtwork: () => host.value?.querySelector<HTMLElement>
               class="pointer-events-auto absolute flex size-7 touch-none items-center justify-center sm:size-5"
               :class="corner.class"
               @pointerdown.stop="canvas.start($event, selected.id, corner.id)"
-            ><span class="block size-3.5 rounded-full border-2 border-[#c8ff3d] bg-black sm:size-3" /></button>
+            ><span class="block size-3.5 rounded-full border-2 border-[#ffe94d] bg-black sm:size-3" /></button>
           </div>
           <span v-if="scopeId" class="pointer-events-none absolute inset-0 z-[50] bg-black/25" aria-hidden="true" />
         </div>

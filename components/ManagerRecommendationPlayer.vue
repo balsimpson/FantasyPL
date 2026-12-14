@@ -1,7 +1,7 @@
 <template>
 	<NuxtLink
 		:to="getPlayerRoute(player)"
-		class="group relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-gradient-to-br from-white/10 via-[#101216] to-[#101216] focus-visible:z-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime-300"
+		class="group relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-gradient-to-br from-white/10 via-[#12213e] to-[#12213e] focus-visible:z-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime-300"
 		:class="align === 'right' ? 'text-right after:pointer-events-none after:absolute after:inset-0 after:z-30 after:border-2 after:border-lime-300' : 'text-left'"
 	>
 		<PlayerPortrait :player="player" :alt="player.name" fill-frame frame-position="center top" />

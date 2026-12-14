@@ -7,7 +7,7 @@
       :class="compact ? 'items-center grid-cols-[4.5rem_minmax(0,1fr)_auto] gap-3 py-2.5' : 'items-start grid-cols-[3rem_minmax(0,1fr)_auto] gap-3 py-4'"
     >
       <span class="relative flex items-end justify-center overflow-visible" :class="compact ? 'h-[4.75rem] w-[4.25rem]' : 'size-12'">
-        <span class="relative flex h-full w-full items-end justify-center overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(circle_at_50%_0%,rgba(200,255,61,0.2),transparent_58%),linear-gradient(145deg,#1a2422,#0b1111)]">
+        <span class="relative flex h-full w-full items-end justify-center overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(circle_at_50%_0%,rgba(41,90,255,0.2),transparent_58%),linear-gradient(145deg,#1a2422,#0b1111)]">
           <span v-if="!compact" class="absolute left-1.5 top-1.5 z-20 inline-flex min-w-5 items-center justify-center rounded-full border border-white/15 bg-black/50 px-1 py-0.5 text-[0.62rem] font-black tabular-nums text-white backdrop-blur-sm">
             {{ rank }}
           </span>

@@ -8,100 +8,125 @@
     <UButton color="neutral" variant="outline" @click="$emit('retry')">Try again</UButton>
   </div>
 
-  <div v-else class="min-w-0">
-    <h2 class="sr-only">Player transfers</h2>
-    <UTabs
-      :items="sections"
-      :default-value="sections[0]?.id ?? 'most-sold'"
-      value-key="id"
-      label-key="title"
-      variant="pill"
-      color="primary"
-      :ui="{
-        list: 'w-full gap-0 divide-x divide-white/10 rounded-lg border border-white/10 bg-white/[0.04] p-0 sm:w-fit',
-        indicator: 'hidden',
-        trigger: 'min-h-8 flex-1 justify-center whitespace-normal rounded-none first:rounded-l-lg last:rounded-r-lg bg-transparent px-3 py-1 text-center text-xs leading-4 text-stone-400 ring-0 transition-colors hover:bg-lime-300/10 hover:text-lime-200 data-[state=active]:bg-lime-300/10 data-[state=active]:text-lime-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lime-300 focus-visible:ring-0 motion-reduce:transition-none sm:flex-none sm:text-sm',
-      }"
-      class="min-w-0"
-    >
-      <template #content="{ item }">
-        <div class="pt-3">
-          <ul v-if="item.players.length" class="divide-y divide-white/10" :aria-label="item.title">
-            <HomePlayerDiscoveryRow
-              v-for="(player, index) in item.players"
-              :key="player.id"
-              :player="player"
-              :team="getTeam(player)"
-              :rank="index + 1"
-              compact
-              :show-availability="item.id === 'most-sold'"
-              :metric-label="item.metricLabel"
-              :metric-value="formatMetric(player, item.metricKey)"
-              :metric-title="formatExactMetric(player, item.metricKey)"
-            />
-          </ul>
-          <p v-else class="py-4 text-sm text-stone-400">{{ emptyMessage(item) }}</p>
-        </div>
-      </template>
-    </UTabs>
-  </div>
+  <section v-else id="market" class="min-w-0">
+    <header class="mb-5 flex items-center justify-between gap-2">
+      <h2 class="match-heading">Transfer trends</h2>
+      <span v-if="gameweek" class="text-stone-400">GW{{ gameweek }}</span>
+    </header>
+    <div class="grid gap-7 md:grid-cols-2">
+      <section
+        v-for="item in sections"
+        :key="item.id"
+        :id="item.id"
+        :class="item.id === 'diff' ? 'md:col-span-2' : item.id === 'most-sold' ? 'sales' : 'buys'"
+      >
+        <header class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+          <h2 v-if="item.id === 'diff'" class="match-heading">Differentials</h2>
+          <h3 v-else class="text-xl font-bold">{{ item.title }}</h3>
+          <span v-if="item.id === 'diff'" class="text-sm text-stone-400">Up to 10% ownership</span>
+        </header>
+        <ul v-if="item.players.length" class="divide-y divide-white/10" :aria-label="item.title">
+          <HomePlayerDiscoveryRow
+            v-for="(player, index) in item.players"
+            :key="player.id"
+            :player="player"
+            :team="getTeam(player)"
+            :rank="index + 1"
+            compact
+            :show-availability="item.id === 'most-sold'"
+            :metric-label="item.metricLabel"
+            :metric-value="formatMetric(player, item.metricKey)"
+            :metric-title="formatExactMetric(player, item.metricKey)"
+          />
+        </ul>
+        <p v-else class="py-4 text-sm text-stone-400">{{ emptyMessage(item) }}</p>
+      </section>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { getHomepagePlayerTrendSections, type ShortlistPlayer } from "~/utils/homepage-shortlist";
-import { compactInstagramNumber } from "~/utils/instagram-designs";
+import { getHomepagePlayerTrendSections, type ShortlistPlayer } from '~/utils/homepage-shortlist'
+import { compactInstagramNumber } from '~/utils/instagram-designs'
 
-const props = withDefaults(defineProps<{
-  players: ShortlistPlayer[];
-  teams: Record<string, any>[];
-  loading?: boolean;
-  error?: boolean;
-}>(), { loading: false, error: false });
+const props = withDefaults(
+  defineProps<{
+    players: ShortlistPlayer[]
+    teams: Record<string, any>[]
+    gameweek?: number
+    loading?: boolean
+    error?: boolean
+  }>(),
+  { loading: false, error: false },
+)
 
-defineEmits(["retry"]);
+defineEmits(['retry'])
 
-const rankedPlayers = computed(() => getHomepagePlayerTrendSections(props.players));
+const rankedPlayers = computed(() => getHomepagePlayerTrendSections(props.players))
 const sections = computed(() => [
   {
-    id: "most-sold",
-    title: "Most sold this gameweek",
-    metricKey: "transfers_out_event",
-    metricLabel: "transfers out",
+    id: 'most-bought',
+    title: '↑ Most bought',
+    metricKey: 'transfers_in_event',
+    metricLabel: 'transfers in',
+    players: rankedPlayers.value.mostBought,
+  },
+  {
+    id: 'most-sold',
+    title: '↓ Most sold',
+    metricKey: 'transfers_out_event',
+    metricLabel: 'transfers out',
     players: rankedPlayers.value.mostSold,
   },
   {
-    id: "most-bought",
-    title: "Most bought this gameweek",
-    metricKey: "transfers_in_event",
-    metricLabel: "transfers in",
-    players: rankedPlayers.value.mostBought,
+    id: 'diff',
+    title: 'Differentials',
+    metricKey: 'selected_by_percent',
+    metricLabel: 'owned',
+    players: rankedPlayers.value.differentials.slice(0, 4),
   },
-]);
+])
 
-const getTeam = (player: ShortlistPlayer) => props.teams.find((team) => team.id === player.team) || null;
+const getTeam = (player: ShortlistPlayer) => props.teams.find((team) => team.id === player.team) || null
 
 const formatMetric = (player: ShortlistPlayer, key: string) => {
-  const value = Number(player[key]);
-  if (!Number.isFinite(value)) return "Unavailable";
-  if (key === "selected_by_percent") {
-    return `${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(value)}%`;
+  const value = Number(player[key])
+  if (!Number.isFinite(value)) return 'Unavailable'
+  if (key === 'selected_by_percent') {
+    return `${new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 }).format(value)}%`
   }
-  return compactInstagramNumber(value);
-};
+  return compactInstagramNumber(value)
+}
 
 const formatExactMetric = (player: ShortlistPlayer, key: string) =>
-  new Intl.NumberFormat("en-GB").format(Number(player[key]));
+  new Intl.NumberFormat('en-GB').format(Number(player[key]))
 
-const hasMetricData = (key: string) => props.players.some((player) =>
-  player[key] !== null && player[key] !== undefined && player[key] !== "" && Number.isFinite(Number(player[key])),
-);
+const hasMetricData = (key: string) =>
+  props.players.some(
+    (player) =>
+      player[key] !== null && player[key] !== undefined && player[key] !== '' && Number.isFinite(Number(player[key])),
+  )
 
 const emptyMessage = (section: (typeof sections.value)[number]) => {
-  if (section.metricKey === "selected_by_percent") return hasMetricData(section.metricKey)
-    ? "No low-owned players with recent form are available."
-    : "Ownership data is not available right now.";
+  if (section.metricKey === 'selected_by_percent')
+    return hasMetricData(section.metricKey)
+      ? 'No low-owned players with recent form are available.'
+      : 'Ownership data is not available right now.'
   return hasMetricData(section.metricKey)
-    ? "No transfers have been recorded in this gameweek yet."
-    : "Gameweek transfer data is not available right now.";
-};
+    ? 'No transfers have been recorded in this gameweek yet.'
+    : 'Gameweek transfer data is not available right now.'
+}
 </script>
+
+<style scoped>
+.sales {
+  --trend: #ff9087;
+}
+.buys {
+  --trend: #57edbf;
+}
+h3,
+section :deep(.text-lime-100) {
+  color: var(--trend, var(--match-yellow));
+}
+</style>

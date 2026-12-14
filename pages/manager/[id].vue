@@ -210,11 +210,11 @@ const managerOgFormation = computed(() => {
 useSeoMeta({
 	title: managerPageTitle,
 	description: managerPageDescription,
-	ogTitle: computed(() => `${managerPageTitle.value} | FPL Insights`),
+	ogTitle: computed(() => `${managerPageTitle.value} | SportSync`),
 	ogDescription: managerPageDescription,
 	ogUrl: canonicalUrl,
 	twitterCard: "summary_large_image",
-	twitterTitle: computed(() => `${managerPageTitle.value} | FPL Insights`),
+	twitterTitle: computed(() => `${managerPageTitle.value} | SportSync`),
 	twitterDescription: managerPageDescription,
 });
 

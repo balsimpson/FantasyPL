@@ -1,11 +1,11 @@
 <template>
-  <UModal v-model:open="open" title="Head to head" :description="`GW ${gameweek} lineup`" :ui="{ content: 'max-w-xl bg-[#101216] text-white divide-white/10 ring-white/10', header: 'min-h-0 px-4 py-3', body: 'p-0 sm:p-0', title: 'text-sm text-white', description: 'text-xs text-stone-400', overlay: 'bg-black/70', close: 'bg-transparent text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-lime-300' }">
+  <UModal v-model:open="open" title="Head to head" :description="`GW ${gameweek} lineup`" :ui="{ content: 'max-w-xl bg-[#12213e] text-white divide-white/10 ring-white/10', header: 'min-h-0 px-4 py-3', body: 'p-0 sm:p-0', title: 'text-sm text-white', description: 'text-xs text-stone-400', overlay: 'bg-black/70', close: 'bg-transparent text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-lime-300' }">
     <template #body>
       <div v-if="pair">
         <div class="relative grid h-44 grid-cols-2 border-b border-white/10 sm:h-52">
           <ManagerPlannerPlayer :pick="pair.outgoing" :label="pair.transfer ? 'Transfer out' : 'Published XI'" />
           <ManagerPlannerPlayer :pick="pair.incoming" :label="pair.transfer ? 'Transfer in' : 'Suggested XI'" align="right" />
-          <span class="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#101216] px-2 py-1 text-[0.6rem] font-bold text-stone-200" aria-hidden="true">vs</span>
+          <span class="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#12213e] px-2 py-1 text-[0.6rem] font-bold text-stone-200" aria-hidden="true">vs</span>
         </div>
         <div class="px-3 pb-3 pt-1 sm:px-4">
         <table class="w-full table-fixed text-xs tabular-nums">
