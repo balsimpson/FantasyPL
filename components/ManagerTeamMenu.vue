@@ -13,22 +13,21 @@
 
     <template #content>
       <section class="border-b border-white/15 px-5 py-4">
-        <NuxtLink to="/my-team" class="group -mx-2 flex items-center justify-between gap-3 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:bg-white/[0.08] focus-visible:outline-none" @click="open = false">
-          <span class="flex min-w-0 items-center gap-2 text-sm font-bold text-white">
-            <UIcon name="i-lucide-house" class="size-4 shrink-0 text-lime-300" aria-hidden="true" />
-            <span class="truncate">My team</span>
-            <span v-if="myTeamSelection?.teamName" class="truncate text-xs font-normal text-stone-400">· {{ myTeamSelection.teamName }}</span>
+        <NuxtLink to="/my-team" class="group -mx-2 flex items-start justify-between gap-3 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:bg-white/[0.08] focus-visible:outline-none" @click="open = false">
+          <span class="flex min-w-0 flex-1 items-start gap-2 text-sm font-bold text-white">
+            <UIcon name="i-lucide-house" class="mt-0.5 size-4 shrink-0 text-lime-300" aria-hidden="true" />
+            <span class="min-w-0 [overflow-wrap:anywhere]">My team<span v-if="myTeamSelection?.teamName" class="text-xs font-normal text-stone-400"> · {{ myTeamSelection.teamName }}</span></span>
           </span>
-          <UIcon name="i-lucide-chevron-right" class="size-4 shrink-0 text-stone-500 group-hover:text-lime-300" aria-hidden="true" />
+          <UIcon name="i-lucide-chevron-right" class="mt-0.5 size-4 shrink-0 text-stone-500 group-hover:text-lime-300" aria-hidden="true" />
         </NuxtLink>
       </section>
-      <div v-if="savedManagers.length" class="border-b border-white/15">
-        <ol aria-label="Saved teams" class="max-h-64 divide-y divide-white/10 overflow-y-auto">
+      <div v-if="savedManagers.length" class="relative border-b border-white/15">
+        <ol ref="savedTeamList" aria-label="Saved teams" class="max-h-64 divide-y divide-white/10 overflow-y-auto" @scroll.passive="updateScrollHint">
           <li v-for="manager in rankedManagers" :key="manager.id" class="flex items-center">
             <NuxtLink :to="`/manager/${manager.id}`" :title="`Open ${manager.teamName}, Manager ID ${manager.id}`" class="group box-border flex min-w-0 flex-1 items-center gap-3 rounded-md border border-transparent py-3 pl-5 pr-2 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:bg-white/[0.08] focus-visible:outline-none" @click="open = false">
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-bold leading-5 text-white [overflow-wrap:anywhere]">{{ manager.managerName || manager.teamName }}</span>
+                  <span class="text-base font-bold leading-6 text-white [overflow-wrap:anywhere]">{{ manager.managerName || manager.teamName }}</span>
                   <span v-if="isMyTeam(manager.id)" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-lime-300/50 bg-lime-300/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-lime-200">
                     <UIcon name="i-lucide-house" class="size-3" aria-hidden="true" />My team
                   </span>
@@ -63,6 +62,7 @@
             />
           </li>
         </ol>
+        <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#12213e] via-[#12213e]/80 to-transparent transition-opacity duration-200" :class="hasMoreTeams ? 'opacity-100' : 'opacity-0'" />
       </div>
       <HomeManagerLookup class="bg-[#101f3a] p-5" @opened="open = false" />
     </template>
@@ -77,6 +77,31 @@ const { savedManagers, remove } = useSavedManagers();
 const { selection: myTeamSelection, isMyTeam } = useMyTeam();
 const scores = ref<Record<string, ManagerScore>>({});
 const loadingScores = ref(false);
+const savedTeamList = ref<HTMLElement | null>(null);
+const hasMoreTeams = ref(false);
+const updateScrollHint = () => {
+  const list = savedTeamList.value;
+  if (!list) {
+    hasMoreTeams.value = false;
+    return;
+  }
+  hasMoreTeams.value = list.scrollHeight - list.clientHeight - list.scrollTop > 2;
+};
+watch([open, () => savedManagers.value.length, scores, loadingScores], updateScrollHint, { flush: 'post' });
+let listResizeObserver: ResizeObserver | null = null;
+watch(savedTeamList, (list) => {
+  listResizeObserver?.disconnect();
+  listResizeObserver = null;
+  if (!list || typeof ResizeObserver === 'undefined') return;
+  listResizeObserver = new ResizeObserver(updateScrollHint);
+  listResizeObserver.observe(list);
+});
+onMounted(() => { window.addEventListener('resize', updateScrollHint); });
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateScrollHint);
+  listResizeObserver?.disconnect();
+  listResizeObserver = null;
+});
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const formatPoints = (value: number | null) => value === null ? '' : value.toLocaleString('en-GB');
 const rankedManagers = computed(() => savedManagers.value
