@@ -29,7 +29,7 @@
             >
               <UIcon name="i-lucide-search" class="size-5" />
             </button>
-            <NuxtLink to="/manager" class="match-cta"
+            <NuxtLink :to="myTeamHref" class="match-cta"
               >My team <span class="hidden sm:inline" aria-hidden="true">→</span></NuxtLink
             >
             <button
@@ -70,6 +70,8 @@
 useHead({ htmlAttrs: { class: 'matchday' } })
 const expanded = ref(false)
 const route = useRoute()
+const { selection: myTeamSelection } = useMyTeam()
+const myTeamHref = computed(() => (myTeamSelection.value?.id ? `/manager/${myTeamSelection.value.id}` : '/my-team'))
 const { isOpen: homepageSearchOpen, open: openHomepageSearch } = usePlayerSearchSurface()
 watch(
   () => route.fullPath,

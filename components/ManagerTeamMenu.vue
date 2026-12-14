@@ -12,6 +12,16 @@
     ><span class="hidden sm:inline">Teams</span></UButton>
 
     <template #content>
+      <section class="border-b border-white/15 px-5 py-4">
+        <NuxtLink to="/my-team" class="group -mx-2 flex items-center justify-between gap-3 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:bg-white/[0.08] focus-visible:outline-none" @click="open = false">
+          <span class="flex min-w-0 items-center gap-2 text-sm font-bold text-white">
+            <UIcon name="i-lucide-house" class="size-4 shrink-0 text-lime-300" aria-hidden="true" />
+            <span class="truncate">My team</span>
+            <span v-if="myTeamSelection?.teamName" class="truncate text-xs font-normal text-stone-400">· {{ myTeamSelection.teamName }}</span>
+          </span>
+          <UIcon name="i-lucide-chevron-right" class="size-4 shrink-0 text-stone-500 group-hover:text-lime-300" aria-hidden="true" />
+        </NuxtLink>
+      </section>
       <section v-if="savedManagers.length" aria-labelledby="saved-teams-title" class="border-b border-white/15 px-5 pt-4">
         <div class="mb-1 flex items-center justify-between gap-3">
           <h2 id="saved-teams-title" class="text-sm font-semibold text-stone-200">Saved teams</h2>
@@ -21,7 +31,12 @@
           <li v-for="manager in rankedManagers" :key="manager.id" class="flex items-center">
             <NuxtLink :to="`/manager/${manager.id}`" class="group box-border flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md border border-transparent py-3.5 pl-5 pr-2 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:bg-white/[0.08] focus-visible:outline-none" @click="open = false">
               <div class="min-w-0">
-                <span class="block text-base font-bold text-white [overflow-wrap:anywhere]">{{ manager.managerName || manager.teamName }}</span>
+                <span class="flex flex-wrap items-center gap-2">
+                  <span class="text-base font-bold text-white [overflow-wrap:anywhere]">{{ manager.managerName || manager.teamName }}</span>
+                  <span v-if="isMyTeam(manager.id)" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-lime-300/50 bg-lime-300/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-lime-200">
+                    <UIcon name="i-lucide-house" class="size-3" aria-hidden="true" />My team
+                  </span>
+                </span>
                 <span v-if="manager.managerName" class="mt-1 block text-xs text-stone-400 [overflow-wrap:anywhere]">{{ manager.teamName }}</span>
                 <span class="mt-1 block text-xs tabular-nums text-stone-400">Manager ID {{ manager.id }}</span>
               </div>
@@ -51,6 +66,7 @@
 <script setup lang="ts">
 const open = ref(false);
 const { savedManagers, remove } = useSavedManagers();
+const { selection: myTeamSelection, isMyTeam } = useMyTeam();
 const points = ref<Record<string, number | null>>({});
 const loadingPoints = ref(false);
 const rankedManagers = computed(() => savedManagers.value
