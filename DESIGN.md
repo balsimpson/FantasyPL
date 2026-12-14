@@ -18,12 +18,13 @@ These are the primary public Matchday building blocks. Reuse or extend them befo
 
 | Component | Responsibility |
 | --- | --- |
-| `layouts/default.vue`, `components/AppFooter.vue` | Navy sticky shell, `.wordmark`, desktop links, Teams menu, header search, `My team` CTA, mobile navigation, footer. Public pages inherit these. |
+| `layouts/default.vue`, `components/AppFooter.vue` | Navy sticky shell, `.wordmark`, desktop links, Teams menu, header search, `/my-team` CTA, mobile navigation, footer. Public pages inherit these. |
 | `components/MatchdayHero.vue` | Horizontal feature carousel: gradient slides, stripes, concentric rings, animated cutout, six-second progress, manual tabs, pause, keyboard, swipe. |
 | `composables/useMatchday.ts`, `utils/matchday.ts`, `server/api/matchday.get.ts` | Phase selection, cached live scores and provisional standouts that feed the hero and live strip. |
 | `components/HomeDeadlinePanel.vue`, `components/CalendarSubscribeActions.vue` | Flat deadline strip with GW badge, live Days/Hours/Min/Sec countdown, and FPL calendar subscription. |
 | `components/HomeCaptainPicks.vue` | Ranked captain and vice-captain portrait cards with club washes, rank numerals and expected points. |
 | `components/HomeTeamPlanner.vue`, `components/HomeManagerLookup.vue` | Blue planner panel with Team ID lookup and player portraits; reused larger on `/manager`. |
+| `pages/my-team.vue`, `components/MyTeamControl.vue`, `composables/useMyTeam.ts`, `utils/my-team.ts` | Browser-local My Team primary selection: resolves to the manager detail, offers choose/confirm, Switch and Forget, and keeps saved teams separate. |
 | `components/HomeTransferTargets.vue`, `components/HomeTradeRecommendations.vue` | Recommended buys and sell/buy trades from stored snapshots. |
 | `components/HomePlayerTrends.vue`, `components/HomePlayerDiscoveryRow.vue` | Transfer trends (most bought, most sold) and differentials. |
 | `components/HomeFixtureList.vue` | Upcoming fixtures with real club crests, kickoff and difficulty. |

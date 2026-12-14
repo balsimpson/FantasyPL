@@ -83,6 +83,7 @@ This project uses root-level Nuxt directories. Follow that structure instead of 
 | `pages/players.vue`, `composables/usePlayerDirectory.ts`, `server/api/player-directory.get.ts` | Public player directory with URL filters, stable ranking and 24-player server pagination |
 | `pages/manager/index.vue`, `components/HomeTeamPlanner.vue`, `components/HomeManagerLookup.vue` | Team ID landing page, shared portrait panel and lookup form |
 | `pages/manager/[id].vue` | Manager summary, published squad, five-gameweek planning and transfer recommendations |
+| `pages/my-team.vue`, `components/MyTeamControl.vue`, `composables/useMyTeam.ts`, `utils/my-team.ts` | Browser-local My Team primary selection: resolves to the manager detail, offers choose/confirm, Switch and Forget, and keeps saved teams separate |
 | `components/ManagerGameweekPlanner.vue`, `components/ManagerSquadBoard.vue` | Responsive week selector, fixture modal and stable published/suggested pitch, bench and gallery views |
 | `components/ManagerUpcomingFixtures.vue` | Full-width selected-gameweek fixture disclosure below the week controls, with tough published-XI matchups first and access to the five-week matrix |
 | `components/ManagerSquadPick.vue`, `components/ManagerBenchPick.vue`, `components/ManagerPlayerFixture.vue`, `components/ManagerLineupComparison.vue` | Overlapping player pairs, aligned bench cards, per-player fixture strips and head-to-head comparisons |
@@ -119,6 +120,8 @@ This project uses root-level Nuxt directories. Follow that structure instead of 
 Available scripts are `npm run dev`, `npm run build`, `npm run preview`, and `npm run generate`. `postinstall` runs Nuxt preparation. There are currently no dedicated test, lint, or typecheck scripts in `package.json`; use the installed TypeScript compiler directly when a TypeScript check is needed, and do not treat the `/test` route as a test suite. Do not add a test framework for a documentation-only change.
 
 Manager transfer checks run with `node --test tests/manager-recommendations.test.cjs`. They cover the ranking utilities, the handler with mocked providers, and request/cache races; they do not call paid services.
+
+My Team storage and entry rules run with `node --test tests/my-team.test.cjs`. They cover ID normalization, stored-selection parsing (including legacy and malformed values) and the first/repeat/switch entry decision; they do not touch the browser.
 
 Repeatable checks for shared FPL data validation and admin authorization are a follow-up, not existing coverage. When that work is requested, inspect current contracts, add focused non-destructive checks, document actual commands here, and keep provider-backed and authenticated verification separate.
 

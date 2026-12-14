@@ -1,4 +1,4 @@
-type SavedManager = {
+export type SavedManager = {
   id: string;
   teamName: string;
   managerName: string;
