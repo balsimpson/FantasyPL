@@ -36,7 +36,7 @@
 					v-for="(suggestion, slideIndex) in visibleSuggestions"
 					:key="suggestion.id"
 					tabindex="-1"
-					class="h-full min-w-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#101216]"
+					class="h-full min-w-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#12213e]"
 					aria-roledescription="slide"
 					:aria-label="`Recommendation ${slideIndex + 1} of ${visibleSuggestions.length}`"
 				>
@@ -44,7 +44,7 @@
 						<div class="relative grid h-full min-w-0 grid-cols-2 border-b border-white/10 lg:border-b-0 lg:border-r">
 							<ManagerRecommendationPlayer label="Consider selling" align="left" :player="suggestion.outgoing" />
 							<ManagerRecommendationPlayer label="Recommended player" align="right" :player="suggestion.incoming" />
-							<span class="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#101216] px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-stone-200" aria-hidden="true">vs</span>
+							<span class="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#12213e] px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-stone-200" aria-hidden="true">vs</span>
 						</div>
 
 						<div class="flex h-full min-h-0 min-w-0 flex-col p-3 sm:p-4">

@@ -9,7 +9,7 @@
         Showing {{ visiblePlayers.length.toLocaleString('en-GB') }}
       </p>
     </div>
-    <div class="sticky top-14 z-20 -mx-4 grid min-w-0 gap-3 border-b border-white/10 bg-[#050608] px-4 py-3 sm:-mx-6 sm:px-6 sm:py-4 lg:-mx-8 lg:px-8">
+    <div class="sticky top-14 z-20 -mx-4 grid min-w-0 gap-3 border-b border-white/10 bg-[#081329] px-4 py-3 sm:-mx-6 sm:px-6 sm:py-4 lg:-mx-8 lg:px-8">
       <HomePlayerSearch v-model="query" />
       <div class="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">
         <UFormField label="Position" :ui="fieldUi">
@@ -76,7 +76,7 @@ usePlayerSearchAutoLoad(loadMoreTarget, canLoadMore, loadMorePlayers);
 const fieldUi = { root: "min-w-0 w-full", label: "text-xs font-semibold text-stone-300" };
 const selectUi = {
   base: "h-10 w-full rounded-lg border border-[#303640] bg-[#0c0f13] text-sm font-semibold text-stone-100 ring-0 hover:border-[#48515f] hover:bg-[#1b2028] hover:text-stone-100 data-[state=open]:bg-[#1b2028] focus-visible:border-lime-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300/50 [color-scheme:dark]",
-  content: "bg-[#101216] text-stone-100 ring-[#303640]",
+  content: "bg-[#12213e] text-stone-100 ring-[#303640]",
   item: "text-stone-200 data-highlighted:not-data-disabled:text-white data-highlighted:not-data-disabled:before:bg-[#242b35]",
   trailingIcon: "text-stone-400",
   itemTrailingIcon: "text-lime-300",

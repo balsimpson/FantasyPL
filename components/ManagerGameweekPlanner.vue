@@ -30,7 +30,7 @@
       <ManagerUpcomingFixtures :gameweek="selectedPlan.gameweek" :rows="rows" :expanded="fixturesOpen">
         <UButton color="neutral" variant="ghost" size="sm" icon="i-lucide-calendar-days" class="w-full justify-center text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-lime-300" @click="tableOpen = true">Compare all 5 weeks</UButton>
       </ManagerUpcomingFixtures>
-      <UModal v-model:open="tableOpen" title="Squad fixtures" :description="`GW ${gameweeks[0]}–${gameweeks.at(-1)}`" :ui="{ content: 'max-w-5xl bg-[#101216] divide-white/10 ring-white/10', title: 'text-white', description: 'text-stone-400', overlay: 'bg-black/70', close: 'bg-transparent text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-lime-300' }">
+      <UModal v-model:open="tableOpen" title="Squad fixtures" :description="`GW ${gameweeks[0]}–${gameweeks.at(-1)}`" :ui="{ content: 'max-w-5xl bg-[#12213e] divide-white/10 ring-white/10', title: 'text-white', description: 'text-stone-400', overlay: 'bg-black/70', close: 'bg-transparent text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-lime-300' }">
         <template #body>
       <div id="manager-fixture-table" class="min-w-0 space-y-3">
         <p class="text-xs leading-5 text-stone-400">Scroll across to compare all five gameweeks. Difficulty runs from 1, easiest, to 5, hardest.</p>
@@ -39,16 +39,16 @@
             <caption class="sr-only">All published squad players, their next five gameweek opponents and official fixture difficulty.</caption>
             <thead>
               <tr>
-                <th scope="col" class="sticky left-0 top-0 z-30 w-44 border-b border-white/10 bg-[#101216] p-3 font-semibold text-stone-300">Player</th>
-                <th v-for="week in gameweeks" :key="week" scope="col" class="sticky top-0 z-20 border-b border-white/10 bg-[#101216] p-3">
+                <th scope="col" class="sticky left-0 top-0 z-30 w-44 border-b border-white/10 bg-[#12213e] p-3 font-semibold text-stone-300">Player</th>
+                <th v-for="week in gameweeks" :key="week" scope="col" class="sticky top-0 z-20 border-b border-white/10 bg-[#12213e] p-3">
                   <button type="button" class="rounded px-1 py-1 font-semibold hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-lime-300" :class="selectedPlan.gameweek === week ? 'text-lime-300' : 'text-stone-300'" :aria-label="`Preview GW ${week} on the pitch`" @click="$emit('select', week)">GW {{ week }}</button>
                 </th>
-                <th scope="col" class="sticky top-0 z-20 border-b border-white/10 bg-[#101216] p-3 font-semibold text-stone-300">Run average</th>
+                <th scope="col" class="sticky top-0 z-20 border-b border-white/10 bg-[#12213e] p-3 font-semibold text-stone-300">Run average</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="row in rows" :key="row.pick.element.id">
-                <th scope="row" class="sticky left-0 z-10 border-b border-white/5 bg-[#101216] p-3 align-top font-normal">
+                <th scope="row" class="sticky left-0 z-10 border-b border-white/5 bg-[#12213e] p-3 align-top font-normal">
                   <NuxtLink :to="getPlayerRoute(row.pick.element)" class="block font-semibold leading-5 text-white hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-lime-300 [overflow-wrap:anywhere]">{{ plannerPlayerName(row.pick.element) }}</NuxtLink>
                   <span class="mt-1 block text-[0.65rem] leading-4 text-stone-400">{{ row.pick.element_type }} · {{ row.pick.position > 11 ? 'Bench' : 'Starting XI' }}</span>
                 </th>

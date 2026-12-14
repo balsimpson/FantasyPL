@@ -6,7 +6,7 @@
         class="relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-neutral-950 text-stone-50 transition duration-300 hover:-translate-y-1"
       >
         <div
-          class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(200,255,61,0.14),transparent_30%),radial-gradient(circle_at_110%_18%,rgba(72,214,255,0.1),transparent_24%),linear-gradient(135deg,#111317_0%,#090a0d_100%)]"
+          class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(41,90,255,0.14),transparent_30%),radial-gradient(circle_at_110%_18%,rgba(72,214,255,0.1),transparent_24%),linear-gradient(135deg,#111317_0%,#090a0d_100%)]"
         />
 
         <div class="relative z-10 flex h-full flex-1 flex-col" :class="compact ? 'gap-3' : 'gap-4'">

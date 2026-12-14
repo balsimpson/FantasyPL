@@ -13,7 +13,7 @@ export default defineEventHandler(async event => {
   setHeader(event, 'Cache-Control', 'public, max-age=300, s-maxage=300, stale-while-revalidate=600')
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-  <title>FPL Insights articles</title>
+  <title>SportSync articles</title>
   <link>${origin}/blog</link>
   <description>Fantasy Premier League analysis, player comparisons, fixture guides and practical answers.</description>
   <language>en-gb</language>

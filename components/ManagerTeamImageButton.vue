@@ -19,7 +19,7 @@ function showImage() {
 <template>
   <UButton icon="i-lucide-image-down" label="Create team image" color="primary" variant="soft" size="sm" class="border border-lime-300/30 text-lime-300" @click="showImage" />
   <UModal v-model:open="open" title="Share your team" description="1080 × 1920 PNG with your published squad and manager details."
-    :ui="{ content: 'max-w-lg bg-[#101216] text-white divide-white/10 ring-white/10', title: 'text-white', description: 'text-stone-400', body: 'flex min-h-0 flex-col items-center gap-4', footer: 'flex-wrap justify-end', overlay: 'bg-black/70', close: 'text-stone-300 hover:bg-lime-300/10 hover:text-lime-200' }">
+    :ui="{ content: 'max-w-lg bg-[#12213e] text-white divide-white/10 ring-white/10', title: 'text-white', description: 'text-stone-400', body: 'flex min-h-0 flex-col items-center gap-4', footer: 'flex-wrap justify-end', overlay: 'bg-black/70', close: 'text-stone-300 hover:bg-lime-300/10 hover:text-lime-200' }">
     <template #body>
       <p v-if="busy" role="status" class="flex items-center gap-2 py-12 text-sm text-stone-300"><UIcon name="i-lucide-loader-circle" class="size-5 animate-spin motion-reduce:animate-none" />Creating team image…</p>
       <img v-if="imageUrl" :src="imageUrl" :alt="`${manager.name}, published squad for Gameweek ${manager.current_event}`" width="1080" height="1920" class="max-h-[55dvh] w-auto max-w-full rounded-lg object-contain" />

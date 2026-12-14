@@ -1,4 +1,5 @@
 import { getHomepageBootstrap } from "../utils/homepage-data";
+import { highlights } from '../../utils/matchday';
 import { getHomepageCaptainPicks, getHomepagePlayerTrendSections } from "../../utils/homepage-shortlist";
 
 // Rank the full catalogue, but serialize only players shown on the initial page.
@@ -15,5 +16,6 @@ export default defineEventHandler(async (event) => {
     ids.add(recap.most_captained);
     ids.add(recap.most_vice_captained);
   }
+  for (const player of Object.values(highlights(data.elements))) if (player) ids.add(player.id);
   return { ...data, elements: data.elements.filter((player: Record<string, any>) => ids.has(player.id)) };
 });

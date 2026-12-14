@@ -5,7 +5,7 @@ import { fetchFplJson } from "../../utils/fpl-fetch";
 
 const playerFields = [
   "id", "code", "first_name", "second_name", "web_name", "birth_date", "team", "element_type", "now_cost",
-  "selected_by_percent", "transfers_in_event", "transfers_out_event", "form", "total_points",
+  "selected_by_percent", "transfers_in_event", "transfers_out_event", "form", "total_points", "event_points", "cost_change_event",
   "points_per_game", "ep_next", "goals_scored", "assists", "clean_sheets", "minutes", "starts", "status", "news",
   "yellow_cards", "red_cards", "chance_of_playing_next_round", "can_select", "can_transact",
   "expected_goals_conceded_per_90", "saves_per_90", "expected_goals_per_90", "expected_assists_per_90",

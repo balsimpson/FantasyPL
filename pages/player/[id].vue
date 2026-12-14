@@ -268,14 +268,14 @@
 	useSeoMeta({
 		title: playerPageTitle,
 		description: computed(() => playerSummary.value),
-		ogTitle: computed(() => `${playerPageTitle.value} | FPL Insights`),
+		ogTitle: computed(() => `${playerPageTitle.value} | SportSync`),
 		ogDescription: computed(() =>
 			playerData.value
-				? `See ${playerMetaName.value}'s Fantasy Premier League stats, fixtures, ownership, and form with FPL Insights.`
+				? `See ${playerMetaName.value}'s Fantasy Premier League stats, fixtures, ownership, and form with SportSync.`
 				: playerSummary.value
 		),
 		ogUrl: canonicalUrl,
-		twitterTitle: computed(() => `${playerPageTitle.value} | FPL Insights`),
+		twitterTitle: computed(() => `${playerPageTitle.value} | SportSync`),
 		twitterDescription: computed(() =>
 			playerData.value
 				? `Track ${playerMetaName.value}'s FPL stats, fixtures, ownership, and form in one place.`

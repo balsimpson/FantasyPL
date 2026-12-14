@@ -78,7 +78,7 @@ defineEmits(["retry"]);
 
 const selectUi = {
   base: "h-8 rounded-lg border border-[#303640] bg-[#0c0f13] font-semibold text-stone-100 ring-0 hover:border-[#48515f] hover:bg-[#1b2028] hover:text-stone-100 data-[state=open]:bg-[#1b2028] focus-visible:border-lime-300/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300/50 [color-scheme:dark]",
-  content: "bg-[#101216] text-stone-100 ring-[#303640]",
+  content: "bg-[#12213e] text-stone-100 ring-[#303640]",
   item: "text-stone-200 data-highlighted:not-data-disabled:text-white data-highlighted:not-data-disabled:before:bg-[#242b35]",
   trailingIcon: "text-stone-400",
   itemTrailingIcon: "text-lime-300",

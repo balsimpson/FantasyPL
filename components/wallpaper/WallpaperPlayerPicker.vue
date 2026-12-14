@@ -24,7 +24,7 @@ const results = computed(() => {
     <ul class="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1" aria-label="Players">
       <li v-for="player in results" :key="player.code">
         <button type="button" class="group flex w-full items-center gap-3 border-b border-white/8 py-2 text-left transition-colors" :class="player.code === selectedCode ? 'text-white' : 'text-stone-300 hover:text-white'" :aria-current="player.code === selectedCode || undefined" @click="emit('select', player.code)">
-          <span class="relative h-12 w-12 shrink-0 overflow-hidden bg-white/5" :class="player.code === selectedCode ? 'ring-2 ring-[#c8ff3d]' : ''">
+          <span class="relative h-12 w-12 shrink-0 overflow-hidden bg-white/5" :class="player.code === selectedCode ? 'ring-2 ring-[#ffe94d]' : ''">
             <img :src="player.photoUrl" :alt="''" loading="lazy" decoding="async" class="h-full w-full object-contain object-bottom" @error="($event.target as HTMLImageElement).style.visibility = 'hidden'">
           </span>
           <span class="min-w-0 flex-1">

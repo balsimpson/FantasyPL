@@ -1,5 +1,5 @@
 <template>
-  <section aria-label="Next gameweek deadline" class="@container min-w-0 rounded-xl border border-white/10 bg-[#101216] p-3 text-white">
+  <section aria-label="Next gameweek deadline" class="@container min-w-0 rounded-xl border border-white/10 bg-[#12213e] p-3 text-white">
     <div class="flex min-w-0 flex-col gap-2 @[20rem]:flex-row @[20rem]:items-center @[20rem]:justify-between @[20rem]:gap-4">
       <div class="min-w-0">
         <h2 class="flex flex-wrap items-center gap-2 text-xs font-medium text-stone-400">

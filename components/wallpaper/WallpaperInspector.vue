@@ -80,10 +80,10 @@ function hide() {
 </script>
 
 <template>
-  <div v-if="selected" class="pointer-events-auto flex h-10 max-w-full items-center gap-0.5 rounded-full bg-[#16181c] px-1.5 shadow-lg ring-1 ring-white/15" role="toolbar" :aria-label="`${selected.label} tools`">
+  <div v-if="selected" class="pointer-events-auto flex h-10 max-w-full items-center gap-0.5 rounded-full bg-[#12213e] px-1.5 shadow-lg ring-1 ring-white/15" role="toolbar" :aria-label="`${selected.label} tools`">
     <UButton v-if="selected.group" icon="i-lucide-ungroup" color="neutral" variant="ghost" size="sm" aria-label="Edit parts" title="Edit parts" @click="canvas.openGroup()" />
     <UButton v-else-if="scopeId" icon="i-lucide-chevron-up" color="neutral" variant="ghost" size="sm" aria-label="Back to group" title="Back to group" @click="canvas.navigateGroup(breadcrumbs.at(-2)?.id ?? '')" />
-    <UPopover :content="{ side: 'bottom', collisionPadding: 12 }" :ui="{ content: 'w-[min(18rem,calc(100vw-1.5rem))] bg-[#16181c] p-3' }">
+    <UPopover :content="{ side: 'bottom', collisionPadding: 12 }" :ui="{ content: 'w-[min(18rem,calc(100vw-1.5rem))] bg-[#12213e] p-3' }">
       <UButton icon="i-lucide-sliders-horizontal" color="neutral" variant="ghost" size="sm" aria-label="Position and size" title="Position and size" />
       <template #content>
         <div class="space-y-3" role="group" :aria-label="`${selected.label} settings`">
@@ -97,7 +97,7 @@ function hide() {
           </nav>
 
           <div class="grid grid-cols-2 gap-2">
-            <label v-for="axis in (['x', 'y'] as const)" :key="axis" class="flex h-9 items-center gap-2 bg-white/5 px-2.5 text-xs text-stone-400 focus-within:ring-1 focus-within:ring-[#c8ff3d]">
+            <label v-for="axis in (['x', 'y'] as const)" :key="axis" class="flex h-9 items-center gap-2 bg-white/5 px-2.5 text-xs text-stone-400 focus-within:ring-1 focus-within:ring-[#ffe94d]">
               <span class="w-3 font-semibold uppercase">{{ axis }}</span>
               <input :value="Math.round(selected[axis])" type="number" inputmode="numeric" step="1" class="w-full min-w-0 bg-transparent text-right text-sm tabular-nums text-white outline-none [appearance:textfield]" :aria-label="`${axis.toUpperCase()} position in pixels`" @change="setNumber(axis, ($event.target as HTMLInputElement).value)">
               <span>px</span>
@@ -137,14 +137,14 @@ function hide() {
         </div>
       </template>
     </UPopover>
-    <UPopover v-if="textItem" :ui="{ content: 'space-y-2 bg-[#16181c] p-3' }" @update:open="syncColour">
+    <UPopover v-if="textItem" :ui="{ content: 'space-y-2 bg-[#12213e] p-3' }" @update:open="syncColour">
       <UButton icon="i-lucide-palette" color="neutral" variant="ghost" size="sm" aria-label="Text colour" title="Text colour" />
       <template #content>
         <UColorPicker :model-value="colourInputValue" aria-label="Text colour picker" @update:model-value="changeColour" />
         <UButton label="Use template colour" color="neutral" variant="ghost" size="xs" :disabled="!transform.textColour" @click="clearColour" />
       </template>
     </UPopover>
-    <UPopover :ui="{ content: 'w-48 bg-[#16181c] p-3' }">
+    <UPopover :ui="{ content: 'w-48 bg-[#12213e] p-3' }">
       <UButton icon="i-lucide-droplet" color="neutral" variant="ghost" size="sm" aria-label="Opacity" title="Opacity" />
       <template #content>
         <label class="grid gap-2 text-xs font-medium text-stone-300">
@@ -153,7 +153,7 @@ function hide() {
         </label>
       </template>
     </UPopover>
-    <UPopover v-if="hasDepth || transform.flatDepth" :ui="{ content: 'space-y-2 bg-[#16181c] p-3' }">
+    <UPopover v-if="hasDepth || transform.flatDepth" :ui="{ content: 'space-y-2 bg-[#12213e] p-3' }">
       <UButton icon="i-lucide-box" :color="transform.flatDepth ? 'primary' : 'neutral'" variant="ghost" size="sm" aria-label="Depth" title="Depth" />
       <template #content>
         <div class="flex gap-1" role="group" aria-label="Depth">

@@ -1,12 +1,12 @@
 <template>
-  <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101216] text-white shadow-[0_18px_48px_-32px_rgba(0,0,0,0.9)]" :style="cardStyle">
+  <article class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12213e] text-white shadow-[0_18px_48px_-32px_rgba(0,0,0,0.9)]" :style="cardStyle">
     <NuxtLink :to="getPlayerRoute(player)" :aria-label="`Open ${player.web_name} profile`"
-      class="relative block aspect-[4/4.7] overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#101216_72%)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--club-light)]">
+      class="relative block aspect-[4/4.7] overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#12213e_72%)] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--club-light)]">
       <div aria-hidden="true" class="absolute inset-0 opacity-35" :style="pitchStyle">
         <div class="absolute inset-x-[12%] top-[12%] bottom-0 rounded-t-[50%] border border-white/15" />
         <div class="absolute inset-x-[12%] top-[12%] bottom-0 rounded-t-[50%] border border-white/10 scale-x-75" />
       </div>
-      <span v-if="sortKey === 'ep_next'" class="absolute left-4 top-4 z-20 inline-flex items-center rounded-full border bg-[#101216]/90 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] backdrop-blur-sm" :class="buyBadgeClass">
+      <span v-if="sortKey === 'ep_next'" class="absolute left-4 top-4 z-20 inline-flex items-center rounded-full border bg-[#12213e]/90 px-2.5 py-1 text-[0.62rem] font-bold uppercase tracking-[0.12em] backdrop-blur-sm" :class="buyBadgeClass">
         {{ buyEvidence?.label || 'Buy pick' }}
       </span>
       <img v-if="!fallbackImageFailed" :src="imageSrc" :alt="isFallbackImage ? '' : player.web_name" :aria-hidden="isFallbackImage ? 'true' : undefined" width="440" height="560" loading="lazy" decoding="async"

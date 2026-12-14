@@ -18,7 +18,7 @@ function selectLink(event: FocusEvent) {
     :class="copied ? 'text-lime-300' : 'text-stone-300'" @click="share"
   />
   <span class="sr-only" role="status">{{ copied ? 'Link copied' : '' }}</span>
-  <UModal v-model:open="showCopyDialog" title="Copy link" :ui="{ content: 'bg-[#101216] text-white divide-white/10 ring-white/10', title: 'text-white', overlay: 'bg-black/70', close: 'bg-transparent text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-lime-300' }">
+  <UModal v-model:open="showCopyDialog" title="Copy link" :ui="{ content: 'bg-[#12213e] text-white divide-white/10 ring-white/10', title: 'text-white', overlay: 'bg-black/70', close: 'bg-transparent text-stone-300 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-lime-300' }">
     <template #body>
       <div class="grid gap-3">
         <UInput :model-value="url" aria-label="Manager page link" readonly class="w-full" :ui="{ base: 'w-full' }" @focus="selectLink" />

@@ -1,5 +1,137 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+@font-face {
+  font-family: Matchday;
+  src: url('/fonts/Anton-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
+html.matchday,
+.matchday body {
+  --match-face: Matchday, Impact, 'Arial Narrow', sans-serif;
+  --match-yellow: #ffe94d;
+  --match-muted: #b6c6e2;
+  --match-rule: #283958;
+  --ui-primary: var(--match-yellow);
+  --ui-bg: #081329;
+  --ui-bg-elevated: #12213e;
+  --ui-bg-muted: #101f3a;
+  --ui-text: white;
+  --ui-text-highlighted: white;
+  --ui-text-inverted: #081329;
+  --ui-text-muted: var(--match-muted);
+  --ui-border: var(--match-rule);
+  --color-lime-100: #fff6ac;
+  --color-lime-200: #fff184;
+  --color-lime-300: var(--match-yellow);
+  --color-stone-300: #dbe6fb;
+  --color-stone-400: var(--match-muted);
+  --color-stone-500: #97aacb;
+  background: var(--ui-bg);
+  color: white;
+  scroll-padding-top: 6rem;
+}
+.matchday :focus-visible {
+  outline: 3px solid var(--match-yellow);
+  outline-offset: 2px;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font:
+    bold italic clamp(17px, 2.6vw, 34px) Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.wordmark:before {
+  content: '';
+  width: 0.32em;
+  height: 0.93em;
+  transform: skew(-23deg);
+  background: var(--match-yellow);
+  box-shadow: 0.46em 0 var(--match-yellow);
+  margin: 0 0.55em 0 0.17em;
+}
+.match-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5em;
+  min-height: 38px;
+  padding: 0.7em 1em;
+  background: var(--match-yellow);
+  color: #081329;
+  border-radius: 0.36em;
+  font:
+    bold clamp(12px, 1.4vw, 18px)/1.15 Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+.match-cta span {
+  font-size: 1.35em;
+  line-height: 0.8;
+}
+.match-cta:hover {
+  background: white;
+}
+.matchday main h1:not(.sr-only):not(.workspace-title),
+.matchday .match-heading,
+.matchday
+  main
+  h2:is(
+    #recommended-trades-title,
+    #recommended-buys-title,
+    #gameweek-recap-title,
+    #fixtures-title,
+    #home-team-planner-title,
+    #saved-players-title
+  ) {
+  font: 400 clamp(1.65rem, 3.5vw, 2.85rem)/1.12 var(--match-face);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.matchday main h1:not(.sr-only):not(.workspace-title) {
+  font-size: clamp(2rem, 4.4vw, 4rem);
+}
+.matchday .workspace-title {
+  font: 400 clamp(1.4rem, 2.4vw, 1.9rem)/1.1 var(--match-face);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+}
+.matchday main > header:has(h1:not(.sr-only)),
+.matchday main article > header:has(h1),
+.matchday [aria-labelledby='watchlist-title'] > div:first-child {
+  background:
+    linear-gradient(110deg, #10216b 40%, transparent),
+    repeating-linear-gradient(122deg, #295aff 0 44px, #234de5 44px 51px);
+  padding: clamp(1.2rem, 3vw, 2.5rem);
+  border-radius: 12px;
+  max-width: none;
+}
+.matchday [aria-labelledby='player-profile-title'] .font-serif {
+  font: 400 1.55rem/1.2 var(--match-face);
+}
+.matchday [aria-labelledby='player-profile-title'] header:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -30;
+  background: repeating-linear-gradient(122deg, transparent 0 44px, #050f3940 44px 51px);
+}
+.matchday [aria-labelledby='home-team-planner-title'] :is(p, label) {
+  color: white;
+}
+.matchday [aria-label='Gameweek statistics'] dd {
+  font-family: var(--match-face);
+  font-weight: 400;
+}
+.matchday [aria-label='Next gameweek deadline'] {
+  background: #0c1a34;
+}
 
 :root {
   color-scheme: dark;
@@ -13,17 +145,17 @@ body {
 @theme static {
   --font-sans: 'Public Sans', sans-serif;
 
-  --color-green-50: #EFFDF5;
-  --color-green-100: #D9FBE8;
-  --color-green-200: #B3F5D1;
-  --color-green-300: #75EDAE;
-  --color-green-400: #00DC82;
-  --color-green-500: #00C16A;
-  --color-green-600: #00A155;
-  --color-green-700: #007F45;
+  --color-green-50: #effdf5;
+  --color-green-100: #d9fbe8;
+  --color-green-200: #b3f5d1;
+  --color-green-300: #75edae;
+  --color-green-400: #00dc82;
+  --color-green-500: #00c16a;
+  --color-green-600: #00a155;
+  --color-green-700: #007f45;
   --color-green-800: #016538;
-  --color-green-900: #0A5331;
-  --color-green-950: #052E16;
+  --color-green-900: #0a5331;
+  --color-green-950: #052e16;
 }
 
 .site-content-rail {

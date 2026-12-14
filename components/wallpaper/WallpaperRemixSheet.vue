@@ -56,7 +56,7 @@ const editorLink = (code: string) => ({ path: '/wallpaper', query: { player: Str
           <div class="overflow-hidden rounded-[18px] ring-1 ring-white/10"><WallpaperThumb :model="item.model" /></div>
           <figcaption class="mt-2 text-xs leading-relaxed text-stone-400">
             <span class="block text-stone-200">{{ item.label }}</span>
-            <NuxtLink :to="editorLink(item.recipe.code)" class="font-mono text-[11px] text-[#c8ff3d] hover:underline">{{ item.recipe.code }}</NuxtLink>
+            <NuxtLink :to="editorLink(item.recipe.code)" class="font-mono text-[11px] text-[#ffe94d] hover:underline">{{ item.recipe.code }}</NuxtLink>
           </figcaption>
         </figure>
       </div>

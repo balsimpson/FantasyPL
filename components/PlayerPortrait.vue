@@ -6,7 +6,7 @@
 		:role="alt && imageState === 'icon' ? 'img' : undefined"
 		:aria-label="alt && imageState === 'icon' ? `${alt} portrait unavailable` : undefined"
 	>
-		<UIcon v-if="!imageLoaded" name="i-lucide-user-round" class="absolute z-0 size-10 text-white/70" aria-hidden="true" />
+		<UIcon v-if="!imageLoaded && (!priority || imageState === 'icon')" name="i-lucide-user-round" class="absolute z-0 size-10 text-white/70" aria-hidden="true" />
 		<img
 			v-if="imageSource"
 			ref="imageElement"
@@ -15,11 +15,11 @@
 			:alt="alt"
 			width="110"
 			height="140"
-			:loading="exportable ? 'eager' : 'lazy'"
+			:loading="exportable || priority ? 'eager' : 'lazy'"
 			decoding="async"
 			class="absolute inset-0 z-10 h-full w-full object-contain object-bottom"
 			:style="fillFrame ? { position: 'absolute', inset: '0', width: '100%', height: '100%', objectFit: 'cover', objectPosition: framePosition } : undefined"
-			:class="[imageLoaded ? 'opacity-100' : 'opacity-0', exportable ? '' : 'transition duration-150', hover ? 'motion-safe:group-hover:scale-[1.04]' : '']"
+			:class="[priority || imageLoaded ? 'opacity-100' : 'opacity-0', exportable ? '' : 'transition duration-150', hover ? 'motion-safe:group-hover:scale-[1.04]' : '']"
 			@load="imageLoaded = true"
 			@error="handleImageError"
 		/>
@@ -34,6 +34,7 @@ const props = defineProps({
 	fillFrame: { type: Boolean, default: false },
 	framePosition: { type: String, default: 'center center' },
 	exportable: { type: Boolean, default: false },
+	priority: Boolean,
 });
 
 const imageLoaded = ref(false);

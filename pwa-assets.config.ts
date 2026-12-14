@@ -4,11 +4,11 @@ import {
 	minimal2023Preset,
 } from "@vite-pwa/assets-generator/config";
 
-const brandBackground = "#050608";
+const brandBackground = "#081329";
 const darkIconBackground = { fit: "contain" as const, background: brandBackground };
 
 export default defineConfig({
-	images: ["public/fpl-pwa-icon.png"],
+	images: ["public/sportsync.svg"],
 	headLinkOptions: { preset: "2023" },
 	preset: {
 		...minimal2023Preset,

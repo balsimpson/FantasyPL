@@ -35,7 +35,7 @@
 					</div>
 				</dl>
 				<div v-if="rankPosition(league.entry_rank, league.rank_count) !== null" class="relative mt-1.5 h-0.5 rounded-full bg-white/10" role="img" :aria-label="`Rank ${number(league.entry_rank)} of ${number(league.rank_count)}. Solid dot: current rank. Hollow dot: previous rank when available.`">
-					<span v-if="rankPosition(league.entry_last_rank, league.rank_count) !== null" class="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-stone-400 bg-[#101216]" :style="{ left: `${rankPosition(league.entry_last_rank, league.rank_count)}%` }" aria-hidden="true" />
+					<span v-if="rankPosition(league.entry_last_rank, league.rank_count) !== null" class="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-stone-400 bg-[#12213e]" :style="{ left: `${rankPosition(league.entry_last_rank, league.rank_count)}%` }" aria-hidden="true" />
 					<span class="absolute top-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-300" :style="{ left: `${rankPosition(league.entry_rank, league.rank_count)}%` }" aria-hidden="true" />
 				</div>
 			</li>

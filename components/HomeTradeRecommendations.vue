@@ -31,7 +31,7 @@
 
     <ul v-else ref="rail" :class="CAROUSEL_WIDE_COLUMNS" :style="reservedRailHeight ? { minHeight: `${reservedRailHeight}px` } : undefined" class="grid min-w-0 grid-flow-col gap-4 overflow-x-auto overscroll-x-contain pb-3 snap-x snap-mandatory focus-visible:outline-2 focus-visible:outline-primary" aria-label="Recommended trade ideas" tabindex="0" @scroll.passive="updateScrollControls" @keydown.left.self.prevent="scrollTradeIdeas(-1)" @keydown.right.self.prevent="scrollTradeIdeas(1)">
       <li v-for="(idea, index) in tradeIdeas" :key="idea.id" class="min-w-0 snap-start">
-        <article class="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#101216] text-white shadow-[0_18px_48px_-32px_rgba(0,0,0,0.9)]">
+        <article class="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#12213e] text-white shadow-[0_18px_48px_-32px_rgba(0,0,0,0.9)]">
           <header class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <p class="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-stone-400">{{ index + 1 }} / {{ tradeIdeas.length }}</p>
             <p class="text-xs font-bold tabular-nums text-lime-200">
@@ -40,7 +40,7 @@
           </header>
 
           <div class="relative grid h-[23rem] grid-cols-2 border-y border-white/10">
-            <NuxtLink :to="getPlayerRoute(idea.outgoing)" :aria-label="`View ${idea.outgoing.web_name}, sell option`" class="group relative flex h-full min-w-0 flex-col justify-end overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#101216_72%)] focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-[var(--club-light)]" :style="getPlayerStyle(idea.outgoing)">
+            <NuxtLink :to="getPlayerRoute(idea.outgoing)" :aria-label="`View ${idea.outgoing.web_name}, sell option`" class="group relative flex h-full min-w-0 flex-col justify-end overflow-hidden bg-[linear-gradient(145deg,var(--club-wash),#12213e_72%)] focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-[var(--club-light)]" :style="getPlayerStyle(idea.outgoing)">
               <PlayerPortrait :player="idea.outgoing" :alt="idea.outgoing.web_name" fill-frame />
               <span class="absolute inset-0 z-20 bg-gradient-to-t from-black/90 via-black/55 via-25% to-transparent to-65%" aria-hidden="true" />
               <span class="relative z-30 min-w-0 px-4 pb-4 pt-32">
@@ -54,7 +54,7 @@
               </span>
             </NuxtLink>
 
-            <NuxtLink :to="getPlayerRoute(idea.incoming)" :aria-label="`View ${idea.incoming.web_name}, buy option`" class="group relative flex h-full min-w-0 flex-col justify-end overflow-hidden border-l border-white/10 bg-[linear-gradient(145deg,var(--club-wash),#101216_72%)] focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-[var(--club-light)]" :style="getPlayerStyle(idea.incoming)">
+            <NuxtLink :to="getPlayerRoute(idea.incoming)" :aria-label="`View ${idea.incoming.web_name}, buy option`" class="group relative flex h-full min-w-0 flex-col justify-end overflow-hidden border-l border-white/10 bg-[linear-gradient(145deg,var(--club-wash),#12213e_72%)] focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-[var(--club-light)]" :style="getPlayerStyle(idea.incoming)">
               <PlayerPortrait :player="idea.incoming" :alt="idea.incoming.web_name" fill-frame />
               <span class="absolute inset-0 z-20 bg-gradient-to-t from-black/90 via-black/55 via-25% to-transparent to-65%" aria-hidden="true" />
               <span class="relative z-30 w-full min-w-0 px-4 pb-4 pt-32 text-right">
@@ -71,7 +71,7 @@
               </span>
             </NuxtLink>
 
-            <span class="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#101216] px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-stone-200" aria-hidden="true">vs</span>
+            <span class="pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#12213e] px-2 py-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-stone-200" aria-hidden="true">vs</span>
           </div>
 
           <div class="px-4 py-3">

@@ -172,7 +172,7 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
   <div class="relative flex h-[calc(100dvh-4.6rem-env(safe-area-inset-top))] min-h-[34rem] w-full flex-col lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-[17rem_minmax(0,1fr)_19rem] lg:gap-8 lg:px-8 lg:py-5">
     <!-- Desktop: player list -->
     <aside class="wp-rise hidden min-h-0 flex-col lg:flex" style="--wp-delay: 40ms">
-      <h1 class="mb-4 text-xl font-bold tracking-tight text-white">Player wallpapers</h1>
+      <h1 class="workspace-title mb-4 text-white">Player wallpapers</h1>
       <WallpaperPlayerPicker :players="players" :selected-code="player?.code" class="min-h-0 flex-1" @select="selectPlayer" />
     </aside>
 
@@ -187,12 +187,12 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
           <UTooltip text="Previous remix">
             <UButton icon="i-lucide-undo-dot" color="neutral" variant="ghost" size="sm" aria-label="Previous remix" :disabled="!canGoBack" @click="backDice" />
           </UTooltip>
-          <div class="flex items-center bg-[#c8ff3d]/12">
+          <div class="flex items-center bg-[#ffe94d]/12">
             <UTooltip text="Remix: build a new design">
               <UButton icon="i-lucide-dices" label="Remix" color="primary" variant="ghost" size="sm" class="rounded-none font-semibold" aria-label="Remix wallpaper" :disabled="!player" @click="rollDice" />
             </UTooltip>
             <UDropdownMenu :items="lockItems" :content="{ align: 'end' }">
-              <UButton :icon="prefs.locks.length && recipe ? 'i-lucide-lock' : 'i-lucide-chevron-down'" color="primary" variant="ghost" size="sm" class="rounded-none border-l border-[#c8ff3d]/20" :aria-label="prefs.locks.length ? `Remix locks, ${prefs.locks.length} kept` : 'Remix locks'" />
+              <UButton :icon="prefs.locks.length && recipe ? 'i-lucide-lock' : 'i-lucide-chevron-down'" color="primary" variant="ghost" size="sm" class="rounded-none border-l border-[#ffe94d]/20" :aria-label="prefs.locks.length ? `Remix locks, ${prefs.locks.length} kept` : 'Remix locks'" />
             </UDropdownMenu>
           </div>
           <UButton label="Reset" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" size="sm" aria-label="Reset template" :disabled="!canResetTemplate" @click="confirmReset = true" />
@@ -208,10 +208,10 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
       </div>
 
       <div class="wp-rise flex shrink-0 justify-center px-4 pb-2 lg:px-0 lg:pb-0" style="--wp-delay: 140ms">
-        <div class="flex h-12 max-w-full items-center gap-0.5 rounded-full bg-[#16181c] px-1.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] ring-1 ring-white/10" role="toolbar" aria-label="Wallpaper tools">
+        <div class="flex h-12 max-w-full items-center gap-0.5 rounded-full bg-[#12213e] px-1.5 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)] ring-1 ring-white/10" role="toolbar" aria-label="Wallpaper tools">
           <UTooltip text="Undo"><UButton icon="i-lucide-undo-2" color="neutral" variant="ghost" :class="toolButton" aria-label="Undo" :disabled="!layouts.canUndo.value" @click="layouts.undo()" /></UTooltip>
           <UTooltip text="Redo"><UButton icon="i-lucide-redo-2" color="neutral" variant="ghost" :class="toolButton" aria-label="Redo" :disabled="!layouts.canRedo.value" @click="layouts.redo()" /></UTooltip>
-          <UTooltip text="Snap to guides"><UButton icon="i-lucide-magnet" color="neutral" variant="ghost" class="size-9 justify-center rounded-full hover:bg-white/10 hover:text-white" :class="canvas.snapping.value ? 'bg-white/10 text-[#c8ff3d]' : 'text-stone-300'" aria-label="Snap to guides" :aria-pressed="canvas.snapping.value" @click="canvas.snapping.value = !canvas.snapping.value" /></UTooltip>
+          <UTooltip text="Snap to guides"><UButton icon="i-lucide-magnet" color="neutral" variant="ghost" class="size-9 justify-center rounded-full hover:bg-white/10 hover:text-white" :class="canvas.snapping.value ? 'bg-white/10 text-[#ffe94d]' : 'text-stone-300'" aria-label="Snap to guides" :aria-pressed="canvas.snapping.value" @click="canvas.snapping.value = !canvas.snapping.value" /></UTooltip>
           <UDropdownMenu :items="layerItems" :content="{ align: 'center', side: 'top' }">
             <UButton icon="i-lucide-layers" :color="hiddenItems.length ? 'primary' : 'neutral'" variant="ghost" class="size-9 justify-center rounded-full" :aria-label="hiddenItems.length ? `Items and layout, ${hiddenItems.length} hidden` : 'Items and layout'" :title="hiddenItems.length ? 'Show hidden items' : 'Items and layout'" />
           </UDropdownMenu>
@@ -225,14 +225,14 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
       <p class="h-5 shrink-0 truncate px-4 text-center text-[11px] sm:hidden" :class="statusTone" role="status" aria-live="polite">{{ status }}</p>
 
       <!-- Mobile panel and tabs -->
-      <div class="shrink-0 border-t border-white/10 bg-[#0d0e11] lg:hidden">
+      <div class="shrink-0 border-t border-white/10 bg-[#081329] lg:hidden">
         <div v-if="sheet" class="max-h-[42dvh] overflow-y-auto overscroll-contain px-4 py-4">
           <WallpaperPlayerPicker v-if="sheet === 'player'" :players="players" :selected-code="player?.code" class="h-[36dvh]" @select="selectPlayer" />
           <WallpaperDesignPanel v-else-if="sheet === 'design' && player" :design="prefs.design" :backdrop="prefs.backdrop" :palette="palette" :club-code="player.clubCode" :club="player.club" :model-for="modelFor" :background="prefs.background ?? model?.colours.field" :remix="recipe && model ? { label: remixLabel, model } : null" :colour-for="recipe ? remixColourFor : undefined" row @update:background="setBackground" @update:design="setDesign" @update:palette="setPalette" />
           <WallpaperStatsPanel v-else-if="sheet === 'stats' && player" :design="design" :player="player" :stats="stats" :text="prefs.texts[styleKey] ?? ''" :customised="statsCustomised" @stat="setStat" @text="setText" @reset="resetStats" />
         </div>
         <nav class="flex pb-[env(safe-area-inset-bottom)]" aria-label="Wallpaper settings">
-          <button v-for="tab in tabs" :key="tab.id" type="button" class="flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors" :class="sheet === tab.id ? 'text-[#c8ff3d]' : 'text-stone-400'" :aria-expanded="sheet === tab.id" @click="toggleSheet(tab.id)">
+          <button v-for="tab in tabs" :key="tab.id" type="button" class="flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors" :class="sheet === tab.id ? 'text-[#ffe94d]' : 'text-stone-400'" :aria-expanded="sheet === tab.id" @click="toggleSheet(tab.id)">
             <UIcon :name="tab.icon" class="size-5" aria-hidden="true" />{{ tab.label }}
           </button>
         </nav>
@@ -249,7 +249,7 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
       </div>
     </aside>
 
-    <UModal v-model:open="confirmReset" :title="`Reset ${design.name}?`" description="Restores the template’s colours, backdrop, text, and layers, and the recommended stats for this position. You can undo this." :ui="{ content: 'rounded-none sm:max-w-sm border-t-2 border-t-[#c8ff3d] bg-[#101216]', footer: 'justify-end gap-2' }">
+    <UModal v-model:open="confirmReset" :title="`Reset ${design.name}?`" description="Restores the template’s colours, backdrop, text, and layers, and the recommended stats for this position. You can undo this." :ui="{ content: 'rounded-none sm:max-w-sm border-t-2 border-t-[#ffe94d] bg-[#12213e]', footer: 'justify-end gap-2' }">
       <template #footer>
         <UButton label="Cancel" color="neutral" variant="ghost" @click="confirmReset = false" />
         <UButton label="Reset template" color="primary" @click="resetLayout" />

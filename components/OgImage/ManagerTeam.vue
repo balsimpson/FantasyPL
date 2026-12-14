@@ -33,7 +33,7 @@ useHead({ style: [], link: [] });
 <template>
 	<div :style="{ position: 'relative', display: 'flex', width: '1200px', height: '630px', overflow: 'hidden', backgroundColor: theme.canvas, color: theme.ink, fontFamily: 'Inter' }">
 		<img :src="artwork" width="1200" height="630" alt="" :style="{ position: 'absolute', left: '0', top: '0' }" />
-		<div :style="{ position: 'absolute', left: '38px', top: '29px', fontSize: '22px', fontWeight: 700, letterSpacing: '-.7px' }">FPL Insights</div>
+		<div :style="{ position: 'absolute', left: '38px', top: '29px', fontSize: '22px', fontWeight: 700, letterSpacing: '-.7px' }">SportSync</div>
 		<div :style="{ position: 'absolute', left: '36px', top: '77px', width: '420px', height: '123px', fontSize: `${teamNameSize}px`, fontWeight: 700, letterSpacing: '-1.6px', lineHeight: '1.02', overflowWrap: 'anywhere' }">{{ teamName }}</div>
 		<div :style="{ position: 'absolute', left: '38px', top: '211px', width: '410px', fontSize: '19px', lineHeight: '1.2' }">Manager: {{ managerName }}</div>
 		<div class="flex-row" :style="{ position: 'absolute', left: '38px', top: '258px', display: 'flex', alignItems: 'center', gap: '17px', fontSize: '17px', fontWeight: 700 }">

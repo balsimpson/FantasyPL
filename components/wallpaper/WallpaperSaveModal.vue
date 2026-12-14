@@ -6,11 +6,11 @@ const emit = defineEmits<{ download: []; share: []; retry: [] }>()
 </script>
 
 <template>
-  <UModal v-model:open="open" :title="`${playerName} wallpaper`" :description="device === 'iphone' ? 'Sized for iPhone (19.5:9).' : 'Sized for Android (20:9).'" :ui="{ content: 'rounded-none sm:max-w-md border-t-2 border-t-[#c8ff3d] bg-[#101216]', footer: 'justify-end gap-2' }">
+  <UModal v-model:open="open" :title="`${playerName} wallpaper`" :description="device === 'iphone' ? 'Sized for iPhone (19.5:9).' : 'Sized for Android (20:9).'" :ui="{ content: 'rounded-none sm:max-w-md border-t-2 border-t-[#ffe94d] bg-[#12213e]', footer: 'justify-end gap-2' }">
     <template #body>
       <div class="flex min-h-[16rem] flex-col items-center justify-center gap-4">
         <div v-if="busy" class="flex flex-col items-center gap-3 py-10 text-sm text-stone-300" role="status" aria-live="polite">
-          <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-[#c8ff3d] motion-reduce:animate-none" aria-hidden="true" />
+          <UIcon name="i-lucide-loader-circle" class="size-6 animate-spin text-[#ffe94d] motion-reduce:animate-none" aria-hidden="true" />
           {{ phase || 'Preparing…' }}
         </div>
         <div v-else-if="error" class="flex flex-col items-center gap-3 py-8 text-center" role="alert">

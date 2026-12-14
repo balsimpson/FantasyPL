@@ -13,17 +13,17 @@ export default defineNuxtConfig({
 	},
 	app: {
 		head: {
-			title: "FPL Insights",
-			titleTemplate: "%s | FPL Insights",
+			title: "SportSync",
+			titleTemplate: "%s | SportSync",
 			htmlAttrs: {
 				lang: "en",
 			},
 			meta: [
 				{ name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-				{ name: "theme-color", content: "#050608" },
+				{ name: "theme-color", content: "#081329" },
 				{ name: "mobile-web-app-capable", content: "yes" },
 				{ name: "apple-mobile-web-app-capable", content: "yes" },
-				{ name: "apple-mobile-web-app-title", content: "FPL Insights" },
+				{ name: "apple-mobile-web-app-title", content: "SportSync" },
 				{ name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
 				{
 					name: "keywords",
@@ -76,14 +76,14 @@ export default defineNuxtConfig({
 		registerType: "autoUpdate",
 		manifest: {
 			id: "/",
-			name: "FPL Insights",
-			short_name: "FPL Insights",
+			name: "SportSync",
+			short_name: "SportSync",
 			description: "Fantasy Premier League player stats, fixtures and insights.",
 			start_url: "/",
 			scope: "/",
 			display: "standalone",
-			background_color: "#050608",
-			theme_color: "#050608",
+			background_color: "#081329",
+			theme_color: "#081329",
 			lang: "en",
 		},
 		pwaAssets: {
@@ -124,7 +124,7 @@ export default defineNuxtConfig({
 	},
 	site: {
 		url: getPublicSiteOrigin(process.env.NUXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL),
-		name: "FPL Insights",
+		name: "SportSync",
 	},
 	ogImage: {
 		defaults: {
