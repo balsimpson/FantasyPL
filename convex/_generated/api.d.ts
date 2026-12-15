@@ -21,6 +21,7 @@ import type * as articleResearchValidators from "../articleResearchValidators.js
 import type * as articleValidators from "../articleValidators.js";
 import type * as articles from "../articles.js";
 import type * as crons from "../crons.js";
+import type * as dailyMaintenance from "../dailyMaintenance.js";
 import type * as dailyPost from "../dailyPost.js";
 import type * as homepageBuyLogic from "../homepageBuyLogic.js";
 import type * as homepageTradeLogic from "../homepageTradeLogic.js";
@@ -50,6 +51,7 @@ declare const fullApi: ApiFromModules<{
   articleValidators: typeof articleValidators;
   articles: typeof articles;
   crons: typeof crons;
+  dailyMaintenance: typeof dailyMaintenance;
   dailyPost: typeof dailyPost;
   homepageBuyLogic: typeof homepageBuyLogic;
   homepageTradeLogic: typeof homepageTradeLogic;

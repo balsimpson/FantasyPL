@@ -3,10 +3,13 @@ import { getCachedFplBootstrap } from './fpl-bootstrap'
 import { schedulerApi, schedulerScope, schedulerDatabase } from './scheduler-history'
 import { formatCaptionCounts, generateSchedulerCaption, type SchedulerCaptionPlatform } from './scheduler-caption'
 import { normalizeInstagramPlayer, type InstagramDraft, type InstagramStatKey } from '../../utils/instagram-templates'
+import type { InstagramDesignId } from '../../utils/instagram-designs'
 import { getSchedulerPickPools, type SchedulerPickAngle, type SchedulerPickCandidate } from '../../utils/scheduler-picks'
 
-// One angle per day keeps the feed varied; a comparison lands every third day.
+// Rotate the visual composition as well as the story angle. The order is
+// offset so the current sample day uses the light Editorial design.
 const DAILY_ROTATION: SchedulerPickAngle[] = ['differential', 'bought', 'form', 'sold', 'budget', 'standout']
+const DAILY_DESIGN_ROTATION: InstagramDesignId[] = ['matchday', 'scout', 'studio', 'editorial', 'club', 'contrast', 'night', 'profile', 'analyst', 'hero']
 const COMPARISON_EVERY = 3
 
 export type DailyDraft = {
@@ -70,8 +73,10 @@ export async function buildDailyDraft(event: Parameters<typeof getCachedFplBoots
   const excluded = await excludedPlayerCodes(gameweek?.id ?? null, season)
 
   const dateKey = istDateKey()
-  const start = dayNumber(dateKey) % DAILY_ROTATION.length
-  const wantsComparison = compareOverride ?? dayNumber(dateKey) % COMPARISON_EVERY === 2
+  const day = dayNumber(dateKey)
+  const start = day % DAILY_ROTATION.length
+  const wantsComparison = compareOverride ?? day % COMPARISON_EVERY === 2
+  const design = DAILY_DESIGN_ROTATION[day % DAILY_DESIGN_ROTATION.length]!
   const requested = typeof angleOverride === 'string' && DAILY_ROTATION.includes(angleOverride as SchedulerPickAngle)
     ? [angleOverride as SchedulerPickAngle, ...DAILY_ROTATION.filter(angle => angle !== angleOverride)]
     : Array.from({ length: DAILY_ROTATION.length }, (_, index) => DAILY_ROTATION[(start + index) % DAILY_ROTATION.length]!)
@@ -101,7 +106,7 @@ export async function buildDailyDraft(event: Parameters<typeof getCachedFplBoots
     : selected[0]!.story
   const label = (player: InstagramDraft['players'][number]) => player.fullName.length > 20 ? player.name : player.fullName
   const draft: InstagramDraft = {
-    design: 'daily',
+    design,
     palette: 'club',
     template: count > 1 ? 'comparison' : 'spotlight',
     headline: count > 1 ? `${label(selected[0]!.player)} vs ${label(selected[1]!.player)}` : label(selected[0]!.player),
