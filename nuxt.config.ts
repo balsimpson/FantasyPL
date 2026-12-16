@@ -146,6 +146,7 @@ export default defineNuxtConfig({
 	runtimeConfig: {
 		adminGithubId: "",
 		schedulerMcpToken: "",
+		articlesMcpToken: "",
 		schedulerArtworkOrigin: "",
 		schedulerChromiumPath: "",
 		contentConvexUrl: "",
