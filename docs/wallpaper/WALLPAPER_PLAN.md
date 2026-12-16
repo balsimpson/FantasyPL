@@ -1,4 +1,14 @@
-# Player wallpaper creator (`/wallpaper`): evaluation and implementation plan
+# Player and club wallpaper creator (`/wallpaper`): evaluation and implementation plan
+
+### Local review, 16 December 2026
+
+The Players and Clubs control switches the picker and design list. The original six player designs and Remix remain available. `components/wallpaper/designs/WallpaperCollection.vue` adds Cover and Orbit for players, Midnight and Terrace for clubs. Club designs use the selected player's club data, so existing player-code links and preferences still work. Club mode hides player statistics and Remix.
+
+`components/wallpaper/WallpaperOptions.vue` renders four linked examples at `/wallpaper?sheet=options` through the same thumbnail and artwork components as the editor. Download grid exports the comparison. Save in the editor exports the individual phone wallpaper.
+
+The local Node 24 build and targeted TypeScript check of `utils/wallpaper.ts` passed. Brave loaded the two 500px portraits and 200px badges. Checked desktop club selection, keyboard switching and Arsenal selection at 390 × 844. Chelsea Midnight downloaded at 1296 × 2880 on the Android setting. The corrected 1680 × 3744 grid export was inspected for clipping. Physical devices and hosted behaviour remain unverified.
+
+### Historical plan
 
 Status, 13 November 2026: **Phases 1–6 and the nav/sitemap part of Phase 7 are implemented locally. None of it has been built, type-checked or browser-tested yet.** This file is the single owner document for the wallpaper feature.
 

@@ -54,6 +54,7 @@ export function useWallpaperExport(
       for (let attempt = 0; attempt < 50 && isCurrent() && element.querySelector('[data-asset-state="loading"]'); attempt++) await wait(160)
       if (!isCurrent()) return
       if (element.querySelector('[data-asset-state="loading"]')) throw new Error('The player photo is still loading. Try again in a moment.')
+      if (element.querySelector('[data-club-crest][data-asset-state="missing"]')) throw new Error('Club crest unavailable. Try again shortly.')
       if (element.querySelector('[data-wp-portrait] [data-asset-state="missing"]')) throw new Error('The player photo is unavailable right now, so this wallpaper can’t be saved. Try again shortly or choose another player.')
       await Promise.all(Array.from(element.querySelectorAll('img')).map(image => image.decode().catch(() => undefined)))
       const { toCanvas } = await import('html-to-image')

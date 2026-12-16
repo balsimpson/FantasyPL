@@ -3,7 +3,7 @@ import type { Ref } from 'vue'
 import { useSchedulerCanvas } from '~/composables/useSchedulerCanvas'
 import { useWallpaperExport } from '~/composables/useWallpaperExport'
 import type { useWallpaperStudio } from '~/composables/useWallpaperStudio'
-import { isWallpaperColour, wallpaperArtboard, wallpaperFilename, type WallpaperDesignId, type WallpaperPalette } from '~/utils/wallpaper'
+import { isClubDesign, isWallpaperColour, wallpaperArtboard, wallpaperFilename, type WallpaperDesignId, type WallpaperPalette } from '~/utils/wallpaper'
 import { describeRemix, finishPalette, remixAspectLabels, remixAspects, remixPaletteList } from '~/utils/wallpaper-remix'
 import { getDeviceGuides, getDeviceZones, overlaps } from '~/utils/wallpaper-devices'
 import WallpaperStage from '~/components/wallpaper/WallpaperStage.vue'
@@ -84,11 +84,13 @@ let media: MediaQueryList | undefined
 const syncMedia = () => { isMobile.value = !media?.matches }
 onMounted(() => { media = window.matchMedia('(min-width: 64rem)'); syncMedia(); media.addEventListener('change', syncMedia) })
 onBeforeUnmount(() => media?.removeEventListener('change', syncMedia))
-const tabs = [
-  { id: 'player', label: 'Player', icon: 'i-lucide-user-round' },
+const clubs = computed(() => !recipe.value && isClubDesign(prefs.value.design))
+const showStats = computed(() => design.value.slots.length > 0 || !!design.value.text)
+const tabs = computed(() => ([
+  { id: 'player', label: clubs.value ? 'Club' : 'Player', icon: clubs.value ? 'i-lucide-shield' : 'i-lucide-user-round' },
   { id: 'design', label: 'Design', icon: 'i-lucide-swatch-book' },
   { id: 'stats', label: 'Stats', icon: 'i-lucide-chart-no-axes-column' },
-] as const
+] as const).filter(tab => tab.id !== 'stats' || showStats.value))
 function toggleSheet(id: Sheet) {
   canvas.select('')
   sheet.value = sheet.value === id ? null : id
@@ -105,6 +107,14 @@ function setDesign(id: WallpaperDesignId) {
   leaveRemix()
   prefs.value = { ...prefs.value, design: id, backdrop: null, palettes }
   canvas.navigateGroup('')
+}
+const previousPlayerDesign = ref<WallpaperDesignId>('cover')
+function chooseSubject(club: boolean) {
+  if (club !== clubs.value) {
+    if (club && !recipe.value) previousPlayerDesign.value = prefs.value.design
+    setDesign(club ? 'badge' : previousPlayerDesign.value)
+  }
+  if (isMobile.value) sheet.value = 'player'
 }
 function backDice() {
   canvas.finish()
@@ -172,18 +182,22 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
   <div class="relative flex h-[calc(100dvh-4.6rem-env(safe-area-inset-top))] min-h-[34rem] w-full flex-col lg:mx-auto lg:grid lg:max-w-7xl lg:grid-cols-[17rem_minmax(0,1fr)_19rem] lg:gap-8 lg:px-8 lg:py-5">
     <!-- Desktop: player list -->
     <aside class="wp-rise hidden min-h-0 flex-col lg:flex" style="--wp-delay: 40ms">
-      <h1 class="workspace-title mb-4 text-white">Player wallpapers</h1>
-      <WallpaperPlayerPicker :players="players" :selected-code="player?.code" class="min-h-0 flex-1" @select="selectPlayer" />
+      <h1 class="workspace-title mb-4 text-white">Wallpaper Studio</h1>
+      <WallpaperPlayerPicker :clubs="clubs" :key="String(clubs)" :players="players" :selected-code="player?.code" class="min-h-0 flex-1" @select="selectPlayer" />
     </aside>
 
     <!-- Phone preview -->
     <section class="flex min-h-0 flex-1 flex-col" aria-label="Wallpaper preview">
-      <h1 class="sr-only lg:hidden">Player wallpapers</h1>
+      <h1 class="sr-only lg:hidden">Wallpaper Studio</h1>
+      <div class="mx-4 my-2 flex rounded-full bg-[#12213e] p-1 lg:mx-0 lg:mt-0" role="group" aria-label="Wallpaper subject">
+        <button v-for="kind in ['Players', 'Clubs']" :key="kind" type="button" :aria-pressed="clubs === (kind === 'Clubs')" class="flex-1 rounded-full py-2 text-sm font-bold aria-pressed:bg-[#ffe94d] aria-pressed:text-[#081329]" @click="chooseSubject(kind === 'Clubs')">{{ kind }}</button>
+      </div>
       <div class="wp-rise flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 pt-3 lg:px-0 lg:pt-0" style="--wp-delay: 80ms">
         <div class="flex bg-white/5 p-0.5" role="radiogroup" aria-label="Phone">
           <button v-for="item in (['iphone', 'android'] as const)" :key="item" type="button" role="radio" :aria-checked="prefs.device === item" class="h-8 px-3 text-xs font-semibold transition-colors" :class="segment(prefs.device === item)" @click="prefs.device = item">{{ item === 'iphone' ? 'iPhone' : 'Android' }}</button>
         </div>
         <div class="flex items-center gap-1">
+          <template v-if="!clubs">
           <UTooltip text="Previous remix">
             <UButton icon="i-lucide-undo-dot" color="neutral" variant="ghost" size="sm" aria-label="Previous remix" :disabled="!canGoBack" @click="backDice" />
           </UTooltip>
@@ -195,6 +209,7 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
               <UButton :icon="prefs.locks.length && recipe ? 'i-lucide-lock' : 'i-lucide-chevron-down'" color="primary" variant="ghost" size="sm" class="rounded-none border-l border-[#ffe94d]/20" :aria-label="prefs.locks.length ? `Remix locks, ${prefs.locks.length} kept` : 'Remix locks'" />
             </UDropdownMenu>
           </div>
+          </template>
           <UButton label="Reset" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" size="sm" aria-label="Reset template" :disabled="!canResetTemplate" @click="confirmReset = true" />
         </div>
       </div>
@@ -227,7 +242,7 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
       <!-- Mobile panel and tabs -->
       <div class="shrink-0 border-t border-white/10 bg-[#081329] lg:hidden">
         <div v-if="sheet" class="max-h-[42dvh] overflow-y-auto overscroll-contain px-4 py-4">
-          <WallpaperPlayerPicker v-if="sheet === 'player'" :players="players" :selected-code="player?.code" class="h-[36dvh]" @select="selectPlayer" />
+          <WallpaperPlayerPicker :clubs="clubs" :key="String(clubs)" v-if="sheet === 'player'" :players="players" :selected-code="player?.code" class="h-[36dvh]" @select="selectPlayer" />
           <WallpaperDesignPanel v-else-if="sheet === 'design' && player" :design="prefs.design" :backdrop="prefs.backdrop" :palette="palette" :club-code="player.clubCode" :club="player.club" :model-for="modelFor" :background="prefs.background ?? model?.colours.field" :remix="recipe && model ? { label: remixLabel, model } : null" :colour-for="recipe ? remixColourFor : undefined" row @update:background="setBackground" @update:design="setDesign" @update:palette="setPalette" />
           <WallpaperStatsPanel v-else-if="sheet === 'stats' && player" :design="design" :player="player" :stats="stats" :text="prefs.texts[styleKey] ?? ''" :customised="statsCustomised" @stat="setStat" @text="setText" @reset="resetStats" />
         </div>
@@ -243,7 +258,7 @@ const toolButton = 'size-9 justify-center rounded-full text-stone-300 hover:bg-w
     <aside class="wp-rise hidden min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain lg:block" style="--wp-delay: 120ms">
       <div v-if="player" class="space-y-7 px-1">
         <WallpaperDesignPanel :design="prefs.design" :backdrop="prefs.backdrop" :palette="palette" :club-code="player.clubCode" :club="player.club" :model-for="modelFor" :background="prefs.background ?? model?.colours.field" :remix="recipe && model ? { label: remixLabel, model } : null" :colour-for="recipe ? remixColourFor : undefined" @update:background="setBackground" @update:design="setDesign" @update:palette="setPalette" />
-        <div class="border-t border-white/8 pt-6">
+        <div v-if="showStats" class="border-t border-white/8 pt-6">
           <WallpaperStatsPanel :design="design" :player="player" :stats="stats" :text="prefs.texts[styleKey] ?? ''" :customised="statsCustomised" @stat="setStat" @text="setText" @reset="resetStats" />
         </div>
       </div>

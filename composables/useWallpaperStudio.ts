@@ -105,6 +105,7 @@ export function useWallpaperStudio() {
 
   watch(() => [player.value?.code, prefs.value.design, prefs.value.remix] as const, ([code, designId, remixCode]) => {
     if (!ready.value || !code) return
+    if (route.query.sheet) return
     // Keep the landing URL clean until the visitor changes the player or design.
     if (openingSelection && route.query.player == null && code === openingSelection.playerCode && designId === openingSelection.design && remixCode === openingSelection.remix) return
     const { design: _design, remix: _remix, ...rest } = route.query

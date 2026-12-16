@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { getWallpaperColours, getWallpaperDesign, wallpaperDesigns, type WallpaperArtworkModel, type WallpaperDesignId, type WallpaperPalette } from '~/utils/wallpaper'
+import { isClubDesign, getWallpaperColours, getWallpaperDesign, wallpaperDesigns, type WallpaperArtworkModel, type WallpaperDesignId, type WallpaperPalette } from '~/utils/wallpaper'
 import WallpaperThumb from '~/components/wallpaper/WallpaperThumb.vue'
 const props = defineProps<{
   design: WallpaperDesignId; palette: WallpaperPalette; clubCode: number; club: string; modelFor: (design: WallpaperDesignId) => WallpaperArtworkModel | undefined
@@ -9,6 +9,7 @@ const props = defineProps<{
   colourFor?: (palette: WallpaperPalette) => { field: string; alt: string }
 }>()
 const emit = defineEmits<{ 'update:design': [WallpaperDesignId]; 'update:palette': [WallpaperPalette]; 'update:background': [string] }>()
+const choices = computed(() => wallpaperDesigns.filter(item => isClubDesign(item.id) === (!props.remix && isClubDesign(props.design))))
 const palettes = computed(() => (['signature', 'club'] as const).map(value => ({
   value,
   label: value === 'signature' ? (props.remix ? 'Remix colours' : 'Signature') : `${props.club} colours`,
@@ -28,7 +29,7 @@ const palettes = computed(() => (['signature', 'club'] as const).map(value => ({
         <p class="min-w-0 text-xs leading-relaxed text-stone-300" role="status"><span class="block font-semibold text-white">Remix</span>{{ remix.label }}</p>
       </div>
       <div :class="row ? '-mx-4 flex gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1' : 'grid grid-cols-3 gap-3'" role="radiogroup" aria-label="Design">
-        <button v-for="item in wallpaperDesigns" :key="item.id" type="button" role="radio" :aria-checked="!remix && design === item.id" :title="item.description" class="group min-w-0 shrink-0 text-left" :class="row && 'w-16'" @click="emit('update:design', item.id)">
+        <button v-for="item in choices" :key="item.id" type="button" role="radio" :aria-checked="!remix && design === item.id" :title="item.description" class="group min-w-0 shrink-0 text-left" :class="row && 'w-16'" @click="emit('update:design', item.id)">
           <span class="block overflow-hidden transition-[box-shadow,transform] duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none" :class="!remix && design === item.id ? 'shadow-[0_0_0_2px_#ffe94d]' : 'shadow-[0_0_0_1px_rgba(255,255,255,0.1)]'">
             <WallpaperThumb v-if="modelFor(item.id)" :model="modelFor(item.id)!" />
           </span>

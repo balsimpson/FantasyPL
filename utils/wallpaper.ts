@@ -12,7 +12,7 @@ export const IPHONE_CROP = 30
 export const PORTRAIT_HEAD = { x: 0.5, y: 0.36, rx: 0.145, ry: 0.26 }
 export const wallpaperArtboard: ArtboardSpec = { width: WALLPAPER_WIDTH, height: WALLPAPER_HEIGHT, margin: 72 }
 
-export type WallpaperDesignId = 'royal' | 'poster' | 'gallery' | 'halftone' | 'floodlit' | 'split'
+export type WallpaperDesignId = 'royal' | 'poster' | 'gallery' | 'halftone' | 'floodlit' | 'split' | 'cover' | 'orbit' | 'badge' | 'terrace'
 export type WallpaperPalette = 'signature' | 'club' | 'custom'
 // Palette and text choices are kept per fixed design, plus one set for remixes.
 export type WallpaperStyleKey = WallpaperDesignId | 'remix'
@@ -110,7 +110,12 @@ export interface WallpaperDesign {
   dataIds: string[]
 }
 
+export const isClubDesign = (id: string): id is 'badge' | 'terrace' => id === 'badge' || id === 'terrace'
 export const wallpaperDesigns: WallpaperDesign[] = [
+  { id: 'cover', name: 'Cover', description: 'Oversized type behind a monochrome portrait.', slots: [], slotNames: {}, dataIds: ['player-name'] },
+  { id: 'orbit', name: 'Orbit', description: 'A colour portrait framed by light trails.', slots: [], slotNames: {}, dataIds: ['player-name'] },
+  { id: 'badge', name: 'Midnight', description: 'Club crest on a dark pinstriped field.', slots: [], slotNames: {}, dataIds: ['brand'] },
+  { id: 'terrace', name: 'Terrace', description: 'A graphic supporters’ flag in club colours.', slots: [], slotNames: {}, dataIds: ['brand'] },
   { id: 'royal', name: 'Royal', description: 'Giant points on a deep blue field.', slots: [0, 1, 2], slotNames: { 0: 'Big number', 1: 'Footer stat', 2: 'Footer stat' }, text: { label: 'Background word', auto: 'Surname', maxLength: 10 }, dataIds: ['hero', 'stats', 'player-name'] },
   { id: 'poster', name: 'Name poster', description: 'The surname as a poster, three stats below.', slots: [0, 1, 2], slotNames: { 0: 'Stat', 1: 'Stat', 2: 'Stat' }, dataIds: ['stats'] },
   { id: 'gallery', name: 'Gallery', description: 'Editorial serif numerals, quiet stat lines.', slots: [0, 3, 4], slotNames: { 0: 'Big number', 3: 'Line', 4: 'Line' }, dataIds: ['hero', 'stats', 'player-name'] },
@@ -152,7 +157,7 @@ export function customWallpaperColours(design: WallpaperDesignId, field: string)
   return { field, alt, ink, accent: ink, muted: ink, clock: ink, lettering: ink }
 }
 
-const signature: Record<WallpaperDesignId, WallpaperColours> = {
+const signature: Record<Exclude<WallpaperDesignId, 'cover' | 'orbit' | 'badge' | 'terrace'>, WallpaperColours> = {
   royal: { field: '#1c2bd4', alt: '#2c3ef0', ink: '#ffffff', accent: '#ffffff', muted: '#c9cffd', clock: '#ffffff' },
   poster: { field: '#c9f230', alt: '#0b0b0c', ink: '#0b0b0c', accent: '#0b0b0c', muted: '#2c3a07', clock: '#0b0b0c' },
   gallery: { field: '#dcd2f6', alt: '#c7b9f0', ink: '#141018', accent: '#141018', muted: '#4a4160', clock: '#141018' },
@@ -163,6 +168,15 @@ const signature: Record<WallpaperDesignId, WallpaperColours> = {
 
 export function getWallpaperColours(design: WallpaperDesignId, palette: WallpaperPalette, clubCode: number, background?: string): WallpaperColours {
   if (palette === 'custom' && background) return customWallpaperColours(design, background)
+  if (design === 'cover' || design === 'orbit' || isClubDesign(design)) {
+    const { primary, dark } = getInstagramClubTheme(clubCode, 'club')
+    const night = design === 'orbit' || design === 'badge'
+    const paper = palette === 'club' ? primary : '#f6efdf'
+    const field = night ? mixColour(palette === 'club' ? primary : dark, '#03050c', 0.74) : paper
+    const ink = readableInk(field)
+    const accent = night ? mixColour(primary, '#ffffff', 0.25) : palette === 'club' || luminance(primary) > 0.6 ? ink : primary
+    return { field, ink, accent, alt: primary, muted: dark, clock: ink }
+  }
   if (palette === 'custom') return signature[design]
   if (palette === 'signature') return signature[design]
   const theme = getInstagramClubTheme(clubCode, 'club')
@@ -237,7 +251,7 @@ export function parseWallpaperLayouts(raw: string | null): Record<string, Schedu
   if (!parsed || parsed.version !== 1 || !parsed.layouts || typeof parsed.layouts !== 'object') throw new Error('Invalid saved wallpaper layouts')
   const result: Record<string, SchedulerLayout> = {}
   for (const [key, layout] of Object.entries(parsed.layouts)) {
-    if (!/^wallpaper:(royal|poster|gallery|halftone|floodlit|split|player-only|remix-[0-9a-z]{1,7}(-[0-9a-z]{1,7}){3})$/.test(key)) continue
+    if (!/^wallpaper:(royal|poster|gallery|halftone|floodlit|split|cover|orbit|badge|terrace|player-only|remix-[0-9a-z]{1,7}(-[0-9a-z]{1,7}){3})$/.test(key)) continue
     const elements = parseLayoutElements(layout, wallpaperArtboard, true)
     if (!elements) continue
     for (const [id, element] of Object.entries(elements)) {
@@ -258,7 +272,7 @@ export function wallpaperBackgroundText(design: WallpaperDesignId, player: Wallp
 }
 
 export const wallpaperFilename = (player: WallpaperPlayer, design: string, device: string) =>
-  `fpl-wallpaper-${player.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'player'}-${design}-${device}.png`
+  `fpl-wallpaper-${(isClubDesign(design) ? player.club : player.name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'player'}-${design}-${device}.png`
 
 // ---- Artwork model shared by every design ----
 export interface WallpaperStatView { key: WallpaperStatKey; slot: number; label: string; lines: string[]; value: string }
