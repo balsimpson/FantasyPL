@@ -12,38 +12,35 @@
     ><span class="hidden sm:inline">Teams</span></UButton>
 
     <template #content>
-      <section class="border-b border-white/15 px-5 py-4">
-        <NuxtLink to="/my-team" class="group -mx-2 flex items-center justify-between gap-3 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:bg-white/[0.08] focus-visible:outline-none" @click="open = false">
-          <span class="flex min-w-0 items-center gap-2 text-sm font-bold text-white">
-            <UIcon name="i-lucide-house" class="size-4 shrink-0 text-lime-300" aria-hidden="true" />
-            <span class="truncate">My team</span>
-            <span v-if="myTeamSelection?.teamName" class="truncate text-xs font-normal text-stone-400">· {{ myTeamSelection.teamName }}</span>
-          </span>
-          <UIcon name="i-lucide-chevron-right" class="size-4 shrink-0 text-stone-500 group-hover:text-lime-300" aria-hidden="true" />
-        </NuxtLink>
-      </section>
-      <section v-if="savedManagers.length" aria-labelledby="saved-teams-title" class="border-b border-white/15 px-5 pt-4">
-        <div class="mb-1 flex items-center justify-between gap-3">
+      <section v-if="savedManagers.length" aria-labelledby="saved-teams-title" class="border-b border-white/15">
+        <div class="grid grid-cols-[minmax(0,1fr)_6rem_2.75rem] items-center gap-2 pb-1 pl-3 pr-11 pt-3 sm:grid-cols-[minmax(0,1fr)_7.5rem_3rem] sm:pl-4">
           <h2 id="saved-teams-title" class="text-sm font-semibold text-stone-200">Saved teams</h2>
-          <span class="text-xs text-stone-400">Season points</span>
+          <span class="text-center text-[10px] text-stone-400">Last 3 GWs</span>
+          <span class="text-right text-[10px] text-stone-400">Season</span>
         </div>
-        <ol class="-mx-5 max-h-64 overflow-y-auto divide-y divide-white/10">
+        <ol class="max-h-80 overflow-y-auto divide-y divide-white/10">
           <li v-for="manager in rankedManagers" :key="manager.id" class="flex items-center">
-            <NuxtLink :to="`/manager/${manager.id}`" class="group box-border flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md border border-transparent py-3.5 pl-5 pr-2 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:bg-white/[0.08] focus-visible:outline-none" @click="open = false">
+            <NuxtLink :to="`/manager/${manager.id}`" class="group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_6rem_2.75rem] items-center gap-2 rounded-md border border-transparent py-2.5 pl-3 pr-0 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:outline-none sm:grid-cols-[minmax(0,1fr)_7.5rem_3rem] sm:pl-4" @click="open = false">
               <div class="min-w-0">
-                <span class="flex flex-wrap items-center gap-2">
-                  <span class="text-base font-bold text-white [overflow-wrap:anywhere]">{{ manager.managerName || manager.teamName }}</span>
-                  <span v-if="isMyTeam(manager.id)" class="inline-flex shrink-0 items-center gap-1 rounded-full border border-lime-300/50 bg-lime-300/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-lime-200">
-                    <UIcon name="i-lucide-house" class="size-3" aria-hidden="true" />My team
-                  </span>
+                <span class="flex items-center gap-1.5">
+                  <UIcon v-if="isMyTeam(manager.id)" name="i-lucide-house" class="size-3 shrink-0 text-lime-300" aria-label="My team" />
+                  <span class="truncate text-sm font-bold text-white" :title="manager.managerName || manager.teamName">{{ manager.managerName || manager.teamName }}</span>
                 </span>
-                <span v-if="manager.managerName" class="mt-1 block text-xs text-stone-400 [overflow-wrap:anywhere]">{{ manager.teamName }}</span>
-                <span class="mt-1 block text-xs tabular-nums text-stone-400">Manager ID {{ manager.id }}</span>
+                <span v-if="manager.managerName" class="mt-0.5 block truncate text-xs text-stone-400" :title="manager.teamName">{{ manager.teamName }}</span>
               </div>
-              <div class="flex shrink-0 items-center gap-2">
-                <span class="text-sm text-stone-300 tabular-nums">{{ manager.points !== null ? `${manager.points.toLocaleString('en-GB')} pts` : loadingPoints ? 'Loading…' : 'Unavailable' }}</span>
-                <UIcon name="i-lucide-chevron-right" class="size-4 text-stone-500 group-hover:text-lime-300" aria-hidden="true" />
+              <div v-if="gameweeks.length" class="grid grid-cols-3 gap-1">
+                <div v-for="gw in gameweeks" :key="gw" class="flex min-w-0 flex-col items-center" :title="`Gameweek ${gw}: ${manager.weeks[gw] ?? 'Unavailable'}${manager.weeks[gw] == null ? '' : ' points'}`">
+                  <span class="text-[10px] font-semibold tabular-nums" :class="gw === latestWeek ? 'text-lime-300' : 'text-stone-200'">{{ manager.weeks[gw] ?? '–' }}</span>
+                  <svg viewBox="0 0 24 30" class="h-8 w-full max-w-7" aria-hidden="true">
+                    <rect x="4" y="0" width="16" height="30" rx="2" fill="currentColor" class="text-white/5" />
+                    <rect v-if="manager.weeks[gw] != null" x="4" :y="barY(manager.weeks[gw]!)" width="16" :height="barHeight(manager.weeks[gw]!)" rx="1.5" fill="currentColor" :class="gw === latestWeek ? 'text-lime-300' : 'text-sky-400/70'" />
+                    <line x1="2" x2="22" :y1="zeroY" :y2="zeroY" stroke="currentColor" class="text-white/30" stroke-width="0.7" />
+                  </svg>
+                  <span class="text-[9px] tabular-nums text-stone-400">GW{{ gw }}</span>
+                </div>
               </div>
+              <span v-else class="text-center text-[10px] text-stone-400">{{ loadingPoints ? 'Loading…' : 'Unavailable' }}</span>
+              <span class="text-right text-sm font-semibold tabular-nums text-stone-200">{{ manager.points !== null ? manager.points.toLocaleString('en-GB') : '–' }}</span>
             </NuxtLink>
             <UButton
               type="button"
@@ -52,48 +49,72 @@
               icon="i-lucide-x"
               :aria-label="`Remove ${manager.teamName} from saved teams`"
               :title="`Remove ${manager.teamName}`"
-              class="mr-2 size-9 shrink-0 justify-center text-stone-400 hover:bg-white/10 hover:text-white"
+              class="mr-1 size-9 shrink-0 justify-center text-stone-400 hover:bg-white/10 hover:text-white"
               @click="remove(manager.id)"
             />
           </li>
         </ol>
       </section>
-      <HomeManagerLookup class="bg-[#101f3a] p-5" @opened="open = false" />
+      <HomeManagerLookup compact class="bg-[#101f3a] p-3 sm:p-4" @opened="open = false" />
     </template>
   </UPopover>
 </template>
 
 <script setup lang="ts">
+type Scores = { points: number | null; weeks: Record<number, number>; event: number | null };
+type ManagerSummary = { id: number; summary_overall_points?: number | null; summary_event_points?: number | null; current_event?: number | null };
+type History = { current: { event: number; points: number }[] };
+
 const open = ref(false);
 const { savedManagers, remove } = useSavedManagers();
-const { selection: myTeamSelection, isMyTeam } = useMyTeam();
-const points = ref<Record<string, number | null>>({});
+const { isMyTeam } = useMyTeam();
+const scores = ref<Record<string, Scores>>({});
 const loadingPoints = ref(false);
 const rankedManagers = computed(() => savedManagers.value
-  .map((manager) => ({ ...manager, points: points.value[manager.id] ?? null }))
+  .map((manager) => ({ ...manager, points: scores.value[manager.id]?.points ?? null, weeks: scores.value[manager.id]?.weeks ?? {} as Record<number, number>, event: scores.value[manager.id]?.event ?? null }))
   .sort((a, b) => {
     if (a.points === null) return b.points === null ? 0 : 1;
     if (b.points === null) return -1;
     return b.points - a.points;
   }));
 
+const isScore = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const isWeek = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 38;
+const latestWeek = computed(() => Math.max(0, ...rankedManagers.value.flatMap(manager => [manager.event ?? 0, ...Object.keys(manager.weeks).map(Number)])));
+const gameweeks = computed(() => latestWeek.value ? Array.from({ length: Math.min(3, latestWeek.value) }, (_, index) => latestWeek.value - Math.min(3, latestWeek.value) + 1 + index) : []);
+const visibleScores = computed(() => rankedManagers.value.flatMap(manager => gameweeks.value.map(gw => manager.weeks[gw]).filter(isScore)));
+const maxScore = computed(() => Math.max(1, ...visibleScores.value));
+const minScore = computed(() => Math.min(0, ...visibleScores.value));
+const scoreY = (value: number) => 30 * (maxScore.value - value) / (maxScore.value - minScore.value);
+const zeroY = computed(() => scoreY(0));
+const barY = (value: number) => Math.min(zeroY.value, scoreY(value));
+const barHeight = (value: number) => Math.abs(scoreY(value) - zeroY.value);
+
 watch(() => open.value ? savedManagers.value.map((manager) => manager.id).join(',') : null, async (ids, _, onCleanup) => {
-  if (ids === null || !ids) return;
+  if (ids === null) return;
   let cancelled = false;
   onCleanup(() => { cancelled = true; });
-  points.value = {};
+  if (!ids) { scores.value = {}; loadingPoints.value = false; return; }
   loadingPoints.value = true;
-  const scores = await Promise.all(ids.split(',').map(async (id): Promise<[string, number | null]> => {
-    try {
-      const manager = await $fetch<{ id: number; summary_overall_points: number | null }>(`/api/managers/${id}`, { timeout: 12_000, retry: 0 });
-      const score = manager.summary_overall_points;
-      return [id, String(manager.id) === id && typeof score === 'number' && Number.isFinite(score) ? score : null];
-    } catch {
-      return [id, null];
+  const options = { timeout: 12_000, retry: 0 as const };
+  const entries = await Promise.all(ids.split(',').map(async (id): Promise<[string, Scores]> => {
+    const [summaryResult, historyResult] = await Promise.allSettled([
+      $fetch<ManagerSummary>(`/api/managers/${id}`, options),
+      $fetch<History>(`/api/managers/${id}/history`, options),
+    ]);
+    const summary = summaryResult.status === 'fulfilled' && String(summaryResult.value.id) === id ? summaryResult.value : null;
+    const weeks: Record<number, number> = {};
+    if (historyResult.status === 'fulfilled') {
+      for (const row of historyResult.value.current ?? []) {
+        if (isWeek(row.event) && isScore(row.points)) weeks[row.event] = row.points;
+      }
     }
+    const event = isWeek(summary?.current_event) ? summary.current_event : null;
+    if (event !== null && weeks[event] === undefined && isScore(summary?.summary_event_points)) weeks[event] = summary.summary_event_points;
+    return [id, { points: isScore(summary?.summary_overall_points) ? summary.summary_overall_points : null, weeks, event }];
   }));
   if (cancelled) return;
-  points.value = Object.fromEntries(scores);
+  scores.value = Object.fromEntries(entries);
   loadingPoints.value = false;
 });
 const route = useRoute();

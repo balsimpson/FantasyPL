@@ -1,12 +1,12 @@
 <template>
   <div :role="homepage ? undefined : 'region'" :aria-label="homepage ? undefined : 'Manager lookup'" class="min-w-0">
-    <template v-if="!homepage">
+    <template v-if="!homepage && !compact">
       <h2 class="text-base font-semibold text-white">Your team and friends</h2>
       <p class="mt-2 text-sm leading-6 text-stone-300">See your squad, gaps and suggested transfers. Open each manager once to save their team and compare season points here.</p>
     </template>
-    <form class="w-full" :class="homepage ? undefined : 'mt-4'" novalidate @submit.prevent="submitManagerId">
+    <form class="w-full" :class="homepage || compact ? undefined : 'mt-4'" novalidate @submit.prevent="submitManagerId">
       <UFormField
-        :label="homepage ? 'FPL Team ID' : 'Manager ID'"
+        :label="homepage ? 'FPL Team ID' : compact ? 'Add a team · Manager ID' : 'Manager ID'"
         :error="managerError || undefined"
         :ui="{ root: 'w-full', label: 'text-xs font-medium text-stone-300', error: 'mt-2 text-sm text-error' }"
       >
@@ -41,7 +41,11 @@
           />
         </div>
       </UFormField>
-      <p :id="helpId" class="mt-2 text-xs leading-5 text-stone-400">
+      <p v-if="compact" :id="helpId" class="mt-1.5 text-xs leading-5 text-stone-400">
+        <a href="https://fantasy.premierleague.com/en/my-team" target="_blank" rel="noopener" class="font-semibold text-lime-300 underline underline-offset-2">Find your ID</a>
+        · Points → copy the number after <code>/entry/</code>.
+      </p>
+      <p v-else :id="helpId" class="mt-2 text-xs leading-5 text-stone-400">
         <a href="https://fantasy.premierleague.com/en/my-team" target="_blank" rel="noopener" class="rounded-sm font-semibold text-lime-300 underline underline-offset-2 hover:text-lime-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300">Open Fantasy Premier League</a>
         to sign in. Select <strong class="font-semibold text-stone-200">Points</strong> and copy the number after <code>/entry/</code> in the address bar.
       </p>
@@ -50,7 +54,7 @@
 </template>
 
 <script setup>
-const props = defineProps({ homepage: Boolean });
+const props = defineProps({ homepage: Boolean, compact: Boolean });
 const emit = defineEmits(["opened"]);
 const helpId = `${useId()}-manager-help`;
 const managerId = ref("");
@@ -59,7 +63,7 @@ const isSubmitting = ref(false);
 
 onMounted(() => {
   try {
-    managerId.value = localStorage.getItem("savedManagerId") || "";
+    managerId.value = props.compact ? "" : localStorage.getItem("savedManagerId") || "";
   } catch {
     managerId.value = "";
   }
