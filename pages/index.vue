@@ -68,7 +68,7 @@
           :generated-at="buyRecommendationData?.generatedAt"
           :source="buyRecommendationData?.source"
           :loading="bootstrapPending || catalogPending || buysPending"
-          :error="bootstrapFailed || catalogFailed || Boolean(buyRecommendationError)"
+          :error="bootstrapFailed || Boolean(buyRecommendationError) || (catalogFailed && !buySnapshotIdeas.length)"
           @retry="retryBuyRecommendations"
         />
 
@@ -79,7 +79,7 @@
           :snapshot="tradeRecommendationData?.snapshot"
           :generated-at="tradeRecommendationData?.generatedAt"
           :loading="bootstrapPending || catalogPending || tradesPending"
-          :error="bootstrapFailed || catalogFailed || Boolean(tradeRecommendationError)"
+          :error="bootstrapFailed || Boolean(tradeRecommendationError) || (catalogFailed && !tradeSnapshotIdeas.length)"
           @retry="retryTradeRecommendations"
         />
         <HomePlayerTrends
@@ -196,6 +196,13 @@ const {
   buysPending,
   retryBuyRecommendations,
 } = useHomepageRecommendations()
+
+// The stored daily reviews carry their own player objects, so a failed shared
+// catalogue must not blank a section that already has reviewed picks to show.
+const buySnapshotIdeas = computed(() =>
+  Array.isArray(buyRecommendationData.value?.snapshot?.ideas) ? buyRecommendationData.value.snapshot.ideas : [])
+const tradeSnapshotIdeas = computed(() =>
+  Array.isArray(tradeRecommendationData.value?.snapshot?.ideas) ? tradeRecommendationData.value.snapshot.ideas : [])
 
 const hasFixtures = computed(() => Array.isArray(fixtureData.value?.fixtures))
 const fixturesPending = computed(() => fixturesStatus.value === 'idle' || fixturesStatus.value === 'pending')

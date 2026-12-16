@@ -99,9 +99,14 @@ const canScrollPrevious = ref(false);
 const canScrollNext = ref(false);
 const allTargets = computed(() => {
   if (props.snapshot?.gameweeks[0] !== currentGameweek.value) return [];
-  const players = new Map(props.players.map((player) => [Number(player.id), player]));
+  // The stored review carries a full player object per idea, so the section can
+  // still render when the shared catalogue request is briefly unavailable.
+  const players = new Map<number, ShortlistPlayer>([
+    ...props.snapshot.ideas.map((idea) => [Number(idea.id), idea.player as ShortlistPlayer] as const),
+    ...props.players.map((player) => [Number(player.id), player] as const),
+  ]);
   return props.snapshot.ideas.flatMap((idea) => {
-    const player = players.get(idea.id);
+    const player = players.get(Number(idea.id));
     return player && Number(player.code) === idea.code && availableBuy(player) &&
       (!position.value || Number(player.element_type) === position.value) && (!maxPrice.value || Number(player.now_cost) <= maxPrice.value)
       ? [{ ...player, buyEvidence: idea }] : [];

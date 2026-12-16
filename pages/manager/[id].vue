@@ -22,7 +22,7 @@
 				<div class="flex flex-wrap items-center gap-3">
 					<ManagerTeamImageButton v-if="squadState?.startingXI?.length === 11" :key="`${id}-${managerData.current_event}`" :manager="managerData" :squad="squadState" />
 					<MyTeamControl :manager-id="id" :team-name="managerData.name" :manager-name="managerDisplayName" />
-					<span class="inline-flex rounded-full border border-lime-300/40 px-2.5 py-1 text-[11px] font-medium uppercase leading-none tracking-[0.08em] text-lime-300">GW {{ managerData.current_event }}</span>
+					<span class="inline-flex h-9 items-center rounded-full border border-lime-300/40 px-3 text-xs font-semibold uppercase leading-none tracking-[0.08em] text-lime-300">GW {{ managerData.current_event }}</span>
 					<ManagerShareButton :title="managerData.name" :url="canonicalUrl" />
 					<ManagerLeaguesPanel :leagues="decoratedClassicLeagues" :manager-name="managerDisplayName" />
 					<UButton to="/" icon="i-lucide-arrow-left" color="neutral" variant="ghost" size="sm" class="size-9 justify-center rounded-full border border-white/10 bg-white/[0.04] p-0 text-stone-300 hover:border-lime-300/30 hover:bg-lime-300/10 hover:text-lime-200 focus-visible:bg-lime-300/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" aria-label="Back to home" />
