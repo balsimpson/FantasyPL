@@ -18,9 +18,9 @@
           <span class="text-center text-[10px] text-stone-400">Last 3 GWs</span>
           <span class="text-right text-[10px] text-stone-400">Season</span>
         </div>
-        <ol class="max-h-80 overflow-y-auto divide-y divide-white/10">
+        <ol class="max-h-80 overflow-y-auto [scrollbar-gutter:stable] divide-y divide-white/10">
           <li v-for="manager in rankedManagers" :key="manager.id" class="flex items-center">
-            <NuxtLink :to="`/manager/${manager.id}`" class="group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_6rem_2.75rem] items-center gap-2 rounded-md border border-transparent py-2.5 pl-3 pr-0 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:outline-none sm:grid-cols-[minmax(0,1fr)_7.5rem_3rem] sm:pl-4" @click="open = false">
+            <NuxtLink :to="`/manager/${manager.id}`" class="group grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_6rem_2.75rem] items-center gap-2 rounded-md border border-transparent h-[84px] py-2.5 pl-3 pr-0 transition-colors hover:border-white/10 hover:bg-white/[0.08] focus-visible:border-lime-300 focus-visible:outline-none sm:grid-cols-[minmax(0,1fr)_7.5rem_3rem] sm:pl-4" @click="open = false">
               <div class="min-w-0">
                 <span class="flex items-center gap-1.5">
                   <UIcon v-if="isMyTeam(manager.id)" name="i-lucide-house" class="size-3 shrink-0 text-lime-300" aria-label="My team" />
@@ -28,18 +28,17 @@
                 </span>
                 <span v-if="manager.managerName" class="mt-0.5 block truncate text-xs text-stone-400" :title="manager.teamName">{{ manager.teamName }}</span>
               </div>
-              <div v-if="gameweeks.length" class="grid grid-cols-3 gap-1">
-                <div v-for="gw in gameweeks" :key="gw" class="flex min-w-0 flex-col items-center" :title="`Gameweek ${gw}: ${manager.weeks[gw] ?? 'Unavailable'}${manager.weeks[gw] == null ? '' : ' points'}`">
-                  <span class="text-[10px] font-semibold tabular-nums" :class="gw === latestWeek ? 'text-lime-300' : 'text-stone-200'">{{ manager.weeks[gw] ?? '–' }}</span>
+              <div class="grid grid-cols-3 gap-1">
+                <div v-for="(gw, index) in gameweeks" :key="index" class="flex min-w-0 flex-col items-center" :title="gw === null ? 'Gameweek unavailable' : `Gameweek ${gw}: ${manager.weeks[gw] ?? 'Unavailable'}${manager.weeks[gw] == null ? '' : ' points'}`">
+                  <span class="text-[10px] font-semibold tabular-nums" :class="gw !== null && gw === latestWeek ? 'text-lime-300' : 'text-stone-200'">{{ gw === null ? '–' : manager.weeks[gw] ?? '–' }}</span>
                   <svg viewBox="0 0 24 30" class="h-8 w-full max-w-7" aria-hidden="true">
                     <rect x="4" y="0" width="16" height="30" rx="2" fill="currentColor" class="text-white/5" />
-                    <rect v-if="manager.weeks[gw] != null" x="4" :y="barY(manager.weeks[gw]!)" width="16" :height="barHeight(manager.weeks[gw]!)" rx="1.5" fill="currentColor" :class="gw === latestWeek ? 'text-lime-300' : 'text-sky-400/70'" />
-                    <line x1="2" x2="22" :y1="zeroY" :y2="zeroY" stroke="currentColor" class="text-white/30" stroke-width="0.7" />
+                    <rect x="4" :y="barY(gw === null ? 0 : manager.weeks[gw] ?? 0)" width="16" :height="barHeight(gw === null ? 0 : manager.weeks[gw] ?? 0)" rx="1.5" fill="currentColor" class="motion-safe:transition-all motion-safe:duration-300" :class="gw === latestWeek ? 'text-lime-300' : 'text-sky-400/70'" />
+                    <line x1="2" x2="22" :y1="zeroY" :y2="zeroY" stroke="currentColor" class="text-white/30" stroke-width="0.7"  />
                   </svg>
-                  <span class="text-[9px] tabular-nums text-stone-400">GW{{ gw }}</span>
+                  <span class="text-[9px] tabular-nums text-stone-400">{{ gw === null ? 'GW–' : `GW${gw}` }}</span>
                 </div>
               </div>
-              <span v-else class="text-center text-[10px] text-stone-400">{{ loadingPoints ? 'Loading…' : 'Unavailable' }}</span>
               <span class="text-right text-sm font-semibold tabular-nums text-stone-200">{{ manager.points !== null ? manager.points.toLocaleString('en-GB') : '–' }}</span>
             </NuxtLink>
             <UButton
@@ -54,6 +53,11 @@
             />
           </li>
         </ol>
+        <div class="flex h-7 items-center justify-between gap-2 border-t border-white/10 px-3 text-[10px] text-stone-400 sm:px-4">
+          <span class="min-w-0 truncate">{{ freshnessLabel }}</span>
+          <span v-if="refreshing" class="shrink-0 text-stone-400">Updating…</span>
+          <span v-else-if="refreshFailed" class="shrink-0 text-stone-400">Offline / retrying</span>
+        </div>
       </section>
       <HomeManagerLookup compact class="bg-[#101f3a] p-3 sm:p-4" @opened="open = false" />
     </template>
@@ -61,28 +65,89 @@
 </template>
 
 <script setup lang="ts">
-type Scores = { points: number | null; weeks: Record<number, number>; event: number | null };
-type ManagerSummary = { id: number; summary_overall_points?: number | null; summary_event_points?: number | null; current_event?: number | null };
-type History = { current: { event: number; points: number }[] };
+type Scores = { points: number | null; weeks: Record<number, number>; event: number | null; updatedAt: number };
+type ScoreResponse = Scores & { id: number };
+const CACHE_KEY = 'sportsync:saved-team-scores:v1';
+const REFRESH_MS = 5 * 60_000;
+const MAX_CACHE_AGE = 14 * 24 * 60 * 60_000;
 
 const open = ref(false);
 const { savedManagers, remove } = useSavedManagers();
 const { isMyTeam } = useMyTeam();
 const scores = ref<Record<string, Scores>>({});
-const loadingPoints = ref(false);
-const rankedManagers = computed(() => savedManagers.value
-  .map((manager) => ({ ...manager, points: scores.value[manager.id]?.points ?? null, weeks: scores.value[manager.id]?.weeks ?? {} as Record<number, number>, event: scores.value[manager.id]?.event ?? null }))
-  .sort((a, b) => {
-    if (a.points === null) return b.points === null ? 0 : 1;
-    if (b.points === null) return -1;
-    return b.points - a.points;
-  }));
+const now = ref(0);
+const refreshing = ref(false);
+const refreshFailed = ref(false);
+const openOrder = ref<string[]>([]);
+const ready = ref(false);
+let disposed = false;
+let startTimer: ReturnType<typeof setTimeout> | undefined;
+let tickTimer: ReturnType<typeof setInterval> | undefined;
+const attempts = new Map<string, number>();
 
 const isScore = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const isWeek = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 38;
+const normalizeScores = (value: unknown, time: number): Scores | null => {
+  if (!value || typeof value !== 'object') return null;
+  const raw = value as Partial<Scores>;
+  if (!isScore(raw.updatedAt) || raw.updatedAt <= 0 || raw.updatedAt > time + 60_000 || time - raw.updatedAt > MAX_CACHE_AGE) return null;
+  const weeks: Record<number, number> = {};
+  if (raw.weeks && typeof raw.weeks === 'object') {
+    for (const [key, points] of Object.entries(raw.weeks)) {
+      if (isWeek(Number(key)) && isScore(points)) weeks[Number(key)] = points;
+    }
+  }
+  const points = isScore(raw.points) ? raw.points : null;
+  const event = isWeek(raw.event) ? raw.event : null;
+  if (points === null && !Object.keys(weeks).length) return null;
+  return { points, weeks, event, updatedAt: raw.updatedAt };
+};
+const ids = computed(() => savedManagers.value.map(manager => manager.id));
+const readCache = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+    if (!raw || typeof raw !== 'object') return;
+    const next = { ...scores.value };
+    for (const id of ids.value) {
+      const entry = normalizeScores(raw[id], Date.now());
+      if (entry && (!next[id] || entry.updatedAt > next[id]!.updatedAt)) next[id] = entry;
+    }
+    scores.value = next;
+  } catch { /* Storage can be blocked or corrupt; keep in-memory values. */ }
+};
+const persist = () => {
+  try {
+    const data = Object.fromEntries(ids.value.flatMap(id => scores.value[id] ? [[id, scores.value[id]]] : []));
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch { /* Keep the in-memory snapshot. */ }
+};
+const sortedIds = computed(() => [...ids.value].sort((a, b) => {
+  const left = scores.value[a]?.points ?? null;
+  const right = scores.value[b]?.points ?? null;
+  return left === null ? (right === null ? 0 : 1) : right === null ? -1 : right - left;
+}));
+watch(open, (value) => {
+  if (value) {
+    openOrder.value = [...sortedIds.value];
+    if (ready.value) void refresh();
+  } else {
+    openOrder.value = [];
+  }
+}, { flush: 'sync' });
+const rankedManagers = computed(() => {
+  const order = open.value ? [...openOrder.value.filter(id => ids.value.includes(id)), ...sortedIds.value.filter(id => !openOrder.value.includes(id))] : sortedIds.value;
+  const byId = new Map(savedManagers.value.map(manager => [manager.id, manager]));
+  return order.flatMap(id => {
+    const manager = byId.get(id);
+    return manager ? [{ ...manager, points: scores.value[id]?.points ?? null, weeks: scores.value[id]?.weeks ?? {} as Record<number, number>, event: scores.value[id]?.event ?? null }] : [];
+  });
+});
 const latestWeek = computed(() => Math.max(0, ...rankedManagers.value.flatMap(manager => [manager.event ?? 0, ...Object.keys(manager.weeks).map(Number)])));
-const gameweeks = computed(() => latestWeek.value ? Array.from({ length: Math.min(3, latestWeek.value) }, (_, index) => latestWeek.value - Math.min(3, latestWeek.value) + 1 + index) : []);
-const visibleScores = computed(() => rankedManagers.value.flatMap(manager => gameweeks.value.map(gw => manager.weeks[gw]).filter(isScore)));
+const gameweeks = computed(() => Array.from({ length: 3 }, (_, i) => {
+  const gw = latestWeek.value - 2 + i;
+  return isWeek(gw) ? gw : null;
+}));
+const visibleScores = computed(() => rankedManagers.value.flatMap(manager => gameweeks.value.flatMap(gw => gw === null ? [] : [manager.weeks[gw]]).filter(isScore)));
 const maxScore = computed(() => Math.max(1, ...visibleScores.value));
 const minScore = computed(() => Math.min(0, ...visibleScores.value));
 const scoreY = (value: number) => 30 * (maxScore.value - value) / (maxScore.value - minScore.value);
@@ -90,32 +155,73 @@ const zeroY = computed(() => scoreY(0));
 const barY = (value: number) => Math.min(zeroY.value, scoreY(value));
 const barHeight = (value: number) => Math.abs(scoreY(value) - zeroY.value);
 
-watch(() => open.value ? savedManagers.value.map((manager) => manager.id).join(',') : null, async (ids, _, onCleanup) => {
-  if (ids === null) return;
-  let cancelled = false;
-  onCleanup(() => { cancelled = true; });
-  if (!ids) { scores.value = {}; loadingPoints.value = false; return; }
-  loadingPoints.value = true;
-  const options = { timeout: 12_000, retry: 0 as const };
-  const entries = await Promise.all(ids.split(',').map(async (id): Promise<[string, Scores]> => {
-    const [summaryResult, historyResult] = await Promise.allSettled([
-      $fetch<ManagerSummary>(`/api/managers/${id}`, options),
-      $fetch<History>(`/api/managers/${id}/history`, options),
-    ]);
-    const summary = summaryResult.status === 'fulfilled' && String(summaryResult.value.id) === id ? summaryResult.value : null;
-    const weeks: Record<number, number> = {};
-    if (historyResult.status === 'fulfilled') {
-      for (const row of historyResult.value.current ?? []) {
-        if (isWeek(row.event) && isScore(row.points)) weeks[row.event] = row.points;
-      }
-    }
-    const event = isWeek(summary?.current_event) ? summary.current_event : null;
-    if (event !== null && weeks[event] === undefined && isScore(summary?.summary_event_points)) weeks[event] = summary.summary_event_points;
-    return [id, { points: isScore(summary?.summary_overall_points) ? summary.summary_overall_points : null, weeks, event }];
-  }));
-  if (cancelled) return;
-  scores.value = Object.fromEntries(entries);
-  loadingPoints.value = false;
+const freshnessLabel = computed(() => {
+  const times = ids.value.map(id => scores.value[id]?.updatedAt ?? 0);
+  const present = times.filter(Boolean);
+  if (!present.length) return refreshing.value ? 'Loading scores…' : 'Scores not loaded';
+  if (present.length < times.length) return 'Some scores not loaded';
+  const minutes = Math.max(0, Math.floor((now.value - Math.min(...present)) / 60_000));
+  const age = minutes < 1 ? 'just now' : minutes < 60 ? `${minutes} min ago` : minutes < 1440 ? `${Math.floor(minutes / 60)}h ago` : `${Math.floor(minutes / 1440)}d ago`;
+  return `Last updated ${age}`;
+});
+
+async function refresh() {
+  if (!ready.value || disposed || refreshing.value || document.visibilityState !== 'visible') return;
+  const time = Date.now();
+  now.value = time;
+  const due = ids.value.filter(id => (!scores.value[id] || time - scores.value[id]!.updatedAt >= REFRESH_MS) && time - (attempts.get(id) ?? 0) >= 60_000);
+  if (!due.length) return;
+  refreshing.value = true;
+  refreshFailed.value = false;
+  let failed = false;
+  const updated: Record<string, Scores> = {};
+  // Bound concurrency so a large saved list cannot flood FPL.
+  for (let start = 0; start < due.length && !disposed; start += 4) {
+    await Promise.all(due.slice(start, start + 4).map(async id => {
+      attempts.set(id, Date.now());
+      try {
+        const result = await $fetch<ScoreResponse>(`/api/managers/${id}/scores`, { timeout: 15_000, retry: 0 });
+        const entry = String(result.id) === id ? normalizeScores(result, Date.now()) : null;
+        if (!entry) throw new Error('Invalid score response');
+        if (!scores.value[id] || entry.updatedAt >= scores.value[id]!.updatedAt) updated[id] = entry;
+      } catch { failed = true; }
+    }));
+  }
+  if (disposed) return;
+  // Publish the batch atomically, retaining the last good snapshot on errors.
+  scores.value = { ...scores.value, ...Object.fromEntries(Object.entries(updated).filter(([id, entry]) => ids.value.includes(id) && (!scores.value[id] || entry.updatedAt >= scores.value[id]!.updatedAt))) };
+  now.value = Date.now();
+  persist();
+  refreshFailed.value = failed;
+  refreshing.value = false;
+}
+const onVisible = () => { if (document.visibilityState === 'visible') { now.value = Date.now(); void refresh(); } };
+const onStorage = (event: StorageEvent) => { if (event.key === CACHE_KEY) readCache(); };
+watch(ids, (next, previous) => {
+  if (!import.meta.client || !ready.value || next.join(',') === previous.join(',')) return;
+  const allowed = new Set(next);
+  scores.value = Object.fromEntries(Object.entries(scores.value).filter(([id]) => allowed.has(id)));
+  for (const id of attempts.keys()) if (!allowed.has(id)) attempts.delete(id);
+  readCache();
+  persist();
+  void refresh();
+});
+onMounted(() => {
+  now.value = Date.now();
+  readCache();
+  ready.value = true;
+  // Defer network work until the primary page has had time to render.
+  startTimer = setTimeout(() => { void refresh(); }, 1500);
+  tickTimer = setInterval(() => { now.value = Date.now(); void refresh(); }, 30_000);
+  document.addEventListener('visibilitychange', onVisible);
+  window.addEventListener('storage', onStorage);
+});
+onBeforeUnmount(() => {
+  disposed = true;
+  clearTimeout(startTimer);
+  clearInterval(tickTimer);
+  document.removeEventListener('visibilitychange', onVisible);
+  window.removeEventListener('storage', onStorage);
 });
 const route = useRoute();
 watch(() => route.fullPath, () => { open.value = false; });
