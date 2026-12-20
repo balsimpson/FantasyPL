@@ -123,6 +123,8 @@ Manager transfer checks run with `node --test tests/manager-recommendations.test
 
 My Team storage and entry rules run with `node --test tests/my-team.test.cjs`. They cover ID normalization, stored-selection parsing (including legacy and malformed values) and the first/repeat/switch entry decision; they do not touch the browser.
 
+Homepage recommendation snapshot checks run with `node --test tests/homepage-recommendations.test.cjs`. They cover the shared freshness window, stored buy/trade snapshot validation, the live-feed fallback that serves a fresh reviewed snapshot, the rethrow that preserves the backend error state, and the no-next-gameweek empty state; they mock the FPL feed and never call a provider.
+
 Repeatable checks for shared FPL data validation and admin authorization are a follow-up, not existing coverage. When that work is requested, inspect current contracts, add focused non-destructive checks, document actual commands here, and keep provider-backed and authenticated verification separate.
 
 ## Implementation rules

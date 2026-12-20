@@ -17,7 +17,7 @@ function showImage() {
 </script>
 
 <template>
-  <UButton icon="i-lucide-image-down" label="Create team image" color="primary" variant="soft" size="sm" class="border border-lime-300/30 text-lime-300" @click="showImage" />
+  <UButton icon="i-lucide-image-down" label="Create team image" color="primary" variant="soft" size="sm" :ui="{ leadingIcon: 'size-4' }" class="h-9 rounded-full border border-lime-300/30 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-lime-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-300" @click="showImage" />
   <UModal v-model:open="open" title="Share your team" description="1080 × 1920 PNG with your published squad and manager details."
     :ui="{ content: 'max-w-lg bg-[#12213e] text-white divide-white/10 ring-white/10', title: 'text-white', description: 'text-stone-400', body: 'flex min-h-0 flex-col items-center gap-4', footer: 'flex-wrap justify-end', overlay: 'bg-black/70', close: 'text-stone-300 hover:bg-lime-300/10 hover:text-lime-200' }">
     <template #body>
