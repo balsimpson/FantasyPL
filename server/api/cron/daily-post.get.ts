@@ -29,7 +29,7 @@ export default defineEventHandler(async event => {
 
   step('start')
   const angle = typeof query.angle === 'string' ? query.angle : undefined
-  const compare = query.compare === '1'
+  const compare = query.compare === '1' ? true : query.compare === '0' ? false : undefined
   const plan = await buildDailyDraft(event, angle, compare)
   if ('skipped' in plan) return { success: true, skipped: true, reason: plan.skipped }
   step(`draft ${plan.angle} ${plan.draft.players.map(player => player.name).join(',')}`)

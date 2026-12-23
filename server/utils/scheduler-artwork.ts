@@ -1,4 +1,4 @@
-import satori from 'satori'
+import satori, { type Font } from 'satori'
 import { Resvg, initWasm } from '@resvg/resvg-wasm'
 import { formatInstagramStat, instagramStatLabel, type InstagramDraft } from '../../utils/instagram-templates'
 import type { InstagramDesignId } from '../../utils/instagram-designs'
@@ -88,14 +88,13 @@ async function imageData(value: string): Promise<string | null> {
     }
     if (!response.ok) throw new Error('Image request failed')
     const type = (response.headers.get('content-type') || 'image/png').split(';')[0]
-    if (!type.startsWith('image/')) throw new Error('Image request returned no image')
+    if (!type?.startsWith('image/')) throw new Error('Image request returned no image')
     const buffer = Buffer.from(await response.arrayBuffer())
     if (!buffer.length || buffer.length > 4_000_000) throw new Error('Image is unusable')
     const data = `data:${type};base64,${buffer.toString('base64')}`
     imageCache.set(value, data)
     return data
   } catch {
-    imageCache.set(value, null)
     return null
   }
 }
@@ -185,7 +184,7 @@ function portrait(player: InstagramDraft['players'][number], photo: string | nul
         src: photo,
         width: size,
         height: size,
-        style: { width: size, height: size },
+        style: { width: size, height: size, objectFit: 'contain', objectPosition: 'center bottom' },
       },
     }
   }
@@ -279,111 +278,214 @@ function designPalette(draft: InstagramDraft, clubCode: number) {
   return designs[draft.design] ?? { background: BG, ink: INK, muted: MUTED, accent: ACCENT, panel: '#101713' }
 }
 
-function statCell(player: InstagramDraft['players'][number], key: InstagramDraft['stats'][number], palette: ReturnType<typeof designPalette>, width: number, compact = false): VNode {
-  return box({ width, flexDirection: 'column', borderTop: `1px solid ${withAlpha(palette.ink, 0.18)}`, paddingTop: compact ? 12 : 18, paddingRight: 12, paddingBottom: 14 }, [
-    line({ fontSize: compact ? 16 : 19, letterSpacing: 1.2, color: palette.muted }, instagramStatLabel(key).toUpperCase()),
-    line({ fontFamily: 'Anton', fontSize: compact ? 38 : 54, lineHeight: 1.05, color: palette.ink, marginTop: 5 }, formatInstagramStat(player, key)),
-  ])
-}
+// The square is also displayed as a centred 810 × 1080 profile tile.
+// Keep type within the inner 740px. Only decorative layers bleed past it.
+const inset = 170
+const span = 1080 - inset * 2
+type Player = InstagramDraft['players'][number]
+type Stat = InstagramDraft['stats'][number]
+type Align = 'left' | 'center' | 'right'
 
-function footerStyled(palette: ReturnType<typeof designPalette>) {
-  return box({ position: 'absolute', left: 56, right: 56, bottom: 30, flexDirection: 'row', justifyContent: 'space-between' }, [
-    line({ fontSize: 18, letterSpacing: 2, color: palette.muted }, 'SPORTSYNC.IN'),
-    line({ fontSize: 18, letterSpacing: 2, color: palette.muted }, 'PREMIER LEAGUE DATA'),
-  ])
-}
+async function composeDaily(draft: InstagramDraft, photos: (string | null)[], crests: (string | null)[], fonts: Font[]) {
+  const { design, players } = draft
+  const first = players[0]!
+  const palette = designPalette(draft, first.clubCode)
+  const { ink, muted, background: field, accent } = palette
+  const nodes: VNode[] = []
+  const labels: Style[] = []
+  const probes: VNode[] = []
+  const rect = (left: number, top: number, width: number, height: number, backgroundColor: string, radius = 0) =>
+    nodes.push(box({ position: 'absolute', left, top, width, height, backgroundColor, borderRadius: radius }))
+  const text = (value: string, left: number, top: number, width: number, size: number, align: Align = 'left', color = ink, family = 'Anton') => {
+    const style: Style = { position: 'absolute', left, top, width, fontFamily: family, fontSize: size, color,
+      justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start',
+      whiteSpace: 'nowrap', lineHeight: 1.2 }
+    const label = line(style, value)
+    probes.push(line({ position: 'absolute', fontFamily: family, fontSize: 100, whiteSpace: 'nowrap', top: labels.length }, value))
+    labels.push(label.props.style as Style)
+    nodes.push(label)
+  }
+  const caption = (value: string, x: number, y: number, w: number, align: Align = 'left', size = 26) =>
+    text(value.toUpperCase(), x, y, w, size, align, muted, 'Oswald')
+  const photo = (i: number, x: number, bottom: number, size: number) => {
+    nodes.push(box({ position: 'absolute', left: x, top: bottom - size, width: size, height: size },
+      [portrait(players[i]!, photos[i] ?? null, size, accent)]))
+  }
+  const identity = (i: number, x: number, y: number, w: number, size: number, align: Align = 'left') => {
+    const p = players[i]!
+    text(displayName(p).toUpperCase(), x, y, w, size, align)
+    const top = y + Math.ceil(size * 1.23) + 6
+    const crest = crests[i]
+    if (align === 'right') {
+      x += w - 355
+      w = 355
+    }
+    if (crest) nodes.push({ type: 'img', props: { src: crest, width: 40, height: 40,
+      style: { position: 'absolute', left: x, top, objectFit: 'contain' } } })
+    const offset = crest ? 50 : 0
+    caption(p.club + ' · ' + p.position, x + offset, top + 3, w - offset, 'left', 25)
+  }
+  const stats = draft.stats.slice(0, players.length === 2 ? 3 : 4)
+  const rule = (x: number, y: number, w: number) => rect(x, y, w, 2, withAlpha(ink, 0.23))
+  const metric = (p: Player, key: Stat, x: number, y: number, w: number, size: number, align: Align = 'left') => {
+    caption(instagramStatLabel(key), x, y, w, align, 24)
+    text(formatInstagramStat(p, key), x, y + 40, w, size, align)
+  }
+  const strip = (keys: Stat[], y: number, size = 62) => {
+    rule(inset, y, span)
+    if (!keys.length) return
+    const width = span / keys.length
+    keys.forEach((key, i) => metric(first, key, inset + width * i, y + 25, width - 6, size, 'center'))
+  }
+  const ledger = (x: number, y: number, w: number, step: number) => {
+    stats.forEach((key, i) => {
+      rule(x, y + i * step, w)
+      metric(first, key, x, y + i * step + 12, w, step - 65)
+    })
+  }
+  const disc = (cx: number, cy: number, r: number) => rect(cx - r, cy - r, r * 2, r * 2, withAlpha(accent, 0.26), r)
+  const lead = stats[0]
+  const story = draft.story?.label || 'Player spotlight'
+  caption((players.length > 1 ? 'Head to head  /  ' : '') + story, inset, 48, 570, 'left', 32)
+  text(draft.gameweek ? 'GW ' + draft.gameweek : 'FPL', 750, 42, 160, 40, 'right')
+  rule(inset, 111, span)
+  if (players.length === 1) {
+    switch (design) {
+      case 'editorial':
+        identity(0, inset, 138, span, 100)
+        photo(0, 300, 802, 480)
+        strip(stats, 802)
+        break
+      case 'matchday':
+      case 'studio': {
+        const studio = design === 'studio'
+        identity(0, inset, 144, span, 92)
+        const x = studio ? 628 : inset
+        if (studio) disc(327, 576, 205)
+        else rect(506, 370, 574, 420, withAlpha(accent, 0.15))
+        photo(0, studio ? 70 : 480, 790, 490)
+        rect(x, 417, 82, 10, accent)
+        if (lead) metric(first, lead, x, 458, 280, 126)
+        strip(stats.slice(1), 790, 76)
+        break
+      }
+      case 'scout':
+        photo(0, 580, 477, 338)
+        identity(0, inset, 215, 404, 80)
+        stats.forEach((key, i) => {
+          const y = 477 + i * 124
+          rule(inset, y, span)
+          caption(instagramStatLabel(key), inset, y + 37, 415, 'left', 34)
+          text(formatInstagramStat(first, key), 600, y + 18, 310, 66, 'right')
+        })
+        break
+      case 'club':
+        for (let i = 0; i < 6; i++) rect(i * 200, 124, 100, 526, withAlpha(accent, 0.32))
+        photo(0, 278, 650, 524)
+        identity(0, inset, 665, span, 74)
+        strip(stats, 830, 54)
+        break
+      case 'contrast':
+      case 'analyst': {
+        const analyst = design === 'analyst'
+        const x = analyst ? inset : 610
+        const left = analyst ? 478 : 40
+        if (analyst) rect(left, 336, 562, 630, palette.panel)
+        else disc(313, 650, 266)
+        identity(0, inset, 139, span, 87, analyst ? 'left' : 'right')
+        photo(0, left, 966, 562)
+        ledger(x, 330, 295, 160)
+        break
+      }
+      case 'night':
+        disc(540, 472, 298)
+        disc(540, 472, 243)
+        photo(0, 250, 720, 580)
+        rect(0, 720, 1080, 270, palette.panel)
+        identity(0, inset, 735, span, 56)
+        strip(stats, 866, 45)
+        break
+      case 'profile':
+        rect(390, 417, 690, 552, withAlpha(accent, 0.19))
+        photo(0, 404, 969, 674)
+        identity(0, inset, 136, span, 78)
+        ledger(inset, 329, 220, 160)
+        break
+      case 'hero':
+        identity(0, inset, 140, span, 106, 'center')
+        disc(540, 688, 218)
+        photo(0, 350, 906, 380)
+        rect(350, 906, 380, 6, accent)
+        stats.forEach((key, i) => metric(first, key, i % 2 ? 726 : inset, 415 + Math.floor(i / 2) * 246, 184, 61, i % 2 ? 'right' : 'left'))
+        break
+    }
+  } else {
+    const stacked = design === 'contrast' || design === 'analyst'
+    const compact = design === 'scout'
+    const columns = design === 'club' || design === 'profile'
+    const bottom = compact ? 500 : design === 'hero' ? 710 : 636
+    players.forEach((p, i) => {
+      const x = inset + i * 384
+      const tint = getInstagramClubTheme(p.clubCode, draft.palette).colour
+      if (stacked) {
+        const y = 147 + i * 427
+        const reverse = design === 'analyst'
+        const info = reverse ? inset : 480
+        rect(0, y, 1080, 390, withAlpha(tint, 0.16))
+        photo(i, reverse ? 620 : 70, y + 390, 390)
+        identity(i, info, y + 34, 430, 68)
+        stats.forEach((key, j) => metric(p, key, info + j * 145, y + 213, 136, 49))
+        return
+      }
+      if (columns) rect(x - 12, design === 'profile' ? 380 : 130, 380, design === 'profile' ? 600 : 850, withAlpha(tint, 0.21))
+      if (design === 'matchday') rect(i * 540, 280, 540, bottom - 280, withAlpha(tint, 0.32))
+      if (design === 'studio' || design === 'night') disc(x + 177, 455, design === 'night' ? 177 : 145)
+      const size = compact ? 235 : design === 'hero' ? 380 : 350
+      photo(i, x + 177 - size / 2, bottom, size)
+      identity(i, x, 145, 354, 60)
+      if (columns) stats.forEach((key, j) => {
+        const y = bottom + j * 113
+        rule(x, y, 354)
+        caption(instagramStatLabel(key), x, y + 37, 189)
+        text(formatInstagramStat(p, key), x + 198, y + 20, 156, 50, 'right')
+      })
+    })
+    if (!stacked && !columns) {
+      const step = Math.floor((984 - bottom) / Math.max(1, stats.length))
+      stats.forEach((key, i) => {
+        const y = bottom + step * i
+        const size = Math.min(step * 0.57, design === 'matchday' && !i ? 73 : 56)
+        rule(inset, y, span)
+        caption(instagramStatLabel(key), 395, y + step / 2 - 17, 290, 'center')
+        players.forEach((p, j) => {
+          text(formatInstagramStat(p, key), j ? 696 : inset, y + step / 2 - size * 0.6, 214, size, j ? 'right' : 'left')
+          if (compact) {
+            const max = Math.max(...players.map(player => player.stats[key] ?? 0), 1)
+            const width = Math.round(350 * (p.stats[key] ?? 0) / max)
+            rect(j ? 910 - width : inset, y + step - 21, width, 9, accent)
+          }
+        })
+      })
+    }
+  }
+  rule(inset, 998, span)
+  caption('FPL Insights', inset, 1016, 300, 'left', 22)
+  caption('SportSync.in', 610, 1016, 300, 'right', 22)
 
-function editorialComparison(draft: InstagramDraft, photos: (string | null)[]) {
-  const palette = designPalette(draft, draft.players[0]!.clubCode)
-  const headings = [draft.players[0]!, draft.players[1]!]
-  return box({ width: 1080, height: 1080, position: 'relative', flexDirection: 'column', backgroundColor: palette.background, color: palette.ink, fontFamily: 'Oswald', overflow: 'hidden' }, [
-    line({ position: 'absolute', top: 42, left: 56, fontSize: 21, letterSpacing: 4, color: palette.muted }, 'FPL INSIGHTS  /  GAMEWEEK EDITION'),
-    line({ position: 'absolute', top: 42, right: 56, fontSize: 22, letterSpacing: 2, color: palette.accent }, `GW ${draft.gameweek ?? ''}`),
-    box({ position: 'absolute', top: 98, left: 56, right: 56, height: 2, backgroundColor: withAlpha(palette.ink, 0.18) }),
-    line({ position: 'absolute', top: 128, left: 56, fontSize: 23, letterSpacing: 4, color: palette.accent }, draft.story?.label.toUpperCase() || 'PLAYER COMPARISON'),
-    line({ position: 'absolute', top: 164, left: 56, right: 56, fontFamily: 'Anton', fontSize: 63, lineHeight: 0.98, color: palette.ink }, 'THE TRANSFER DEBATE'),
-    ...headings.map((player, index) => box({ position: 'absolute', top: 254, [index ? 'right' : 'left']: 56, width: 456, height: 420, flexDirection: 'column', alignItems: 'center', backgroundColor: palette.panel, borderTop: `6px solid ${index ? '#3476a8' : palette.accent}`, padding: '18px 18px 0' }, [
-      line({ width: 420, textAlign: 'center', fontFamily: 'Anton', fontSize: nameSize(displayName(player), 52, 36), color: palette.ink }, displayName(player).toUpperCase()),
-      line({ width: 420, textAlign: 'center', fontSize: 19, color: palette.muted, marginTop: 6 }, `${player.club} · ${player.position}`),
-      box({ width: 420, height: 310, justifyContent: 'center', alignItems: 'center', marginTop: 8 }, [portrait(player, photos[index] ?? null, 300, index ? '#3476a8' : palette.accent)]),
-    ])),
-    box({ position: 'absolute', left: 56, right: 56, bottom: 94, height: 270, flexDirection: 'column', backgroundColor: palette.panel, padding: '16px 24px', borderTop: `4px solid ${palette.accent}` }, draft.stats.slice(0, 3).map((key, index) => box({ flex: 1, flexDirection: 'row', alignItems: 'center', borderTop: index ? `1px solid ${withAlpha(palette.ink, 0.15)}` : 'none' }, [
-      line({ width: 245, fontSize: 18, letterSpacing: 1, color: palette.muted }, instagramStatLabel(key).toUpperCase()),
-      line({ flex: 1, textAlign: 'right', fontFamily: 'Anton', fontSize: 34, color: palette.ink }, formatInstagramStat(headings[0]!, key)),
-      line({ width: 72, textAlign: 'center', fontSize: 17, color: palette.accent }, 'VS'),
-      line({ flex: 1, textAlign: 'left', fontFamily: 'Anton', fontSize: 34, color: palette.ink }, formatInstagramStat(headings[1]!, key)),
-    ]))),
-    footerStyled(palette),
-  ])
-}
-
-function variedSpotlight(draft: InstagramDraft, photo: string | null): VNode {
-  if (draft.design === 'daily') return spotlight(draft, photo)
-  const player = draft.players[0]!
-  const theme = getInstagramClubTheme(player.clubCode, draft.palette)
-  const palette = designPalette(draft, player.clubCode)
-  const label = displayName(player)
-  const stats = draft.stats.slice(0, 4)
-  const portraitSize = ['scout', 'analyst'].includes(draft.design) ? 450 : 540
-  const photoLeft = ['contrast', 'analyst'].includes(draft.design)
-  const titleWidth = photoLeft ? 500 : 620
-  const titleTop = draft.design === 'hero' ? 168 : 122
-  const cells = box({ position: 'absolute', left: 56, right: 56, bottom: 94, height: 266, flexDirection: 'row', flexWrap: 'wrap', backgroundColor: ['matchday', 'night', 'analyst'].includes(draft.design) ? palette.panel : 'transparent', padding: 12 }, stats.map(key => statCell(player, key, palette, stats.length > 2 ? 236 : 320, true)))
-  const primaryKey = stats[0]!
-  const visual = box({
-    position: 'absolute', ...(photoLeft ? { left: 0 } : { right: 0 }), top: ['matchday', 'hero'].includes(draft.design) ? 220 : 290,
-    width: portraitSize + 65, height: portraitSize + 35, alignItems: 'center', justifyContent: 'flex-end',
-    backgroundColor: draft.design === 'club' ? withAlpha(theme.primary, 0.24) : 'transparent',
-  }, [portrait(player, photo, portraitSize, palette.accent)])
-  const lead = ['matchday', 'studio', 'night'].includes(draft.design)
-    ? box({ position: 'absolute', top: 415, left: draft.design === 'studio' ? 624 : 56, width: 390, flexDirection: 'column', backgroundColor: palette.panel, padding: 18, borderLeft: `7px solid ${palette.accent}` }, [
-      line({ fontSize: 17, letterSpacing: 2, color: palette.muted }, instagramStatLabel(primaryKey).toUpperCase()),
-      line({ fontFamily: 'Anton', fontSize: 94, color: palette.ink, lineHeight: 1, marginTop: 8 }, formatInstagramStat(player, primaryKey)),
-    ])
-    : null
-  const identity = line({ position: 'absolute', top: 42, left: 56, fontSize: 20, letterSpacing: 4, color: palette.muted }, `FPL INSIGHTS  /  ${draft.story?.label.toUpperCase() || 'PLAYER SPOTLIGHT'}  /  GW ${draft.gameweek ?? ''}`)
-  const title = line({ position: 'absolute', left: 56, top: titleTop, width: titleWidth, fontFamily: 'Anton', fontSize: nameSize(label, 116, 66), lineHeight: 0.96, color: palette.ink }, label.toUpperCase())
-  const club = line({ position: 'absolute', left: 56, top: 330, width: 520, fontSize: 28, letterSpacing: 1, color: palette.muted }, `${player.club}  ·  ${player.position}`)
-  return box({ width: 1080, height: 1080, position: 'relative', flexDirection: 'column', backgroundColor: palette.background, color: palette.ink, fontFamily: 'Oswald', overflow: 'hidden' }, [
-    ...(['matchday', 'night', 'hero'].includes(draft.design) ? background(palette.accent) : []),
-    ...(draft.design === 'hero' ? [line({ position: 'absolute', top: 262, left: 18, right: 18, textAlign: 'center', fontFamily: 'Anton', fontSize: 150, color: withAlpha(palette.accent, 0.18) }, label.toUpperCase())] : []),
-    identity, title, club, visual, ...(lead ? [lead] : []), cells, footerStyled(palette),
-  ])
-}
-
-function variedComparison(draft: InstagramDraft, photos: (string | null)[]): VNode {
-  if (draft.design === 'daily') return comparison(draft, photos)
-  if (draft.design === 'editorial') return editorialComparison(draft, photos)
-  const palette = designPalette(draft, draft.players[0]!.clubCode)
-  const top = draft.design === 'scout' ? 180 : 210
-  const panelHeight = draft.design === 'profile' ? 540 : 500
-  const portraitSize = draft.design === 'scout' ? 270 : 330
-  const playerCards = draft.players.map((player, index) => {
-    const left = index === 0
-    const cardWidth = draft.design === 'studio' ? 370 : 456
-    return box({ position: 'absolute', top, [left ? 'left' : 'right']: 56, width: cardWidth, height: panelHeight, flexDirection: 'column', alignItems: 'center', backgroundColor: draft.design === 'club' ? (left ? palette.accent : '#f4f0e8') : palette.panel, padding: 18, borderTop: `5px solid ${left ? palette.accent : '#3476a8'}` }, [
-      line({ width: cardWidth - 36, textAlign: 'center', fontFamily: 'Anton', fontSize: nameSize(displayName(player), 46, 32), color: draft.design === 'club' && left ? '#fff' : palette.ink }, displayName(player).toUpperCase()),
-      line({ width: cardWidth - 36, textAlign: 'center', fontSize: 18, color: palette.muted, marginTop: 4 }, `${player.club} · ${player.position}`),
-      box({ width: portraitSize, height: portraitSize, alignItems: 'center', justifyContent: 'flex-end', marginTop: 6 }, [portrait(player, photos[index] ?? null, portraitSize, left ? palette.accent : '#3476a8')]),
-      box({ width: cardWidth - 36, flexDirection: 'row', justifyContent: 'space-between', marginTop: 5 }, draft.stats.slice(0, 2).map(key => box({ width: (cardWidth - 50) / 2, flexDirection: 'column', borderTop: `1px solid ${withAlpha(palette.ink, 0.17)}`, paddingTop: 8 }, [
-        line({ fontSize: 13, color: palette.muted }, instagramStatLabel(key).toUpperCase()),
-        line({ fontFamily: 'Anton', fontSize: 28, color: palette.ink, marginTop: 3 }, formatInstagramStat(player, key)),
-      ]))),
-    ])
+  // Measure unconstrained text with the actual bundled fonts before laying it
+  // out. Character counts cannot distinguish a wide surname from a narrow one.
+  await satori(box({ width: 4096, height: 240 }, probes) as never, {
+    width: 4096, height: 240, fonts, embedFont: false,
+    onNodeDetected(node) {
+      if (!node.textContent || !node.width) return
+      const style = labels[node.top]!
+      const size = Number(style.fontSize)
+      const fitted = Math.min(size, Math.floor((Number(style.width) - 5) * 100 / node.width))
+      style.top = Number(style.top) + (size - fitted) * 0.6
+      style.fontSize = fitted
+    },
   })
-  return box({ width: 1080, height: 1080, position: 'relative', flexDirection: 'column', backgroundColor: palette.background, color: palette.ink, fontFamily: 'Oswald', overflow: 'hidden' }, [
-    ...(['matchday', 'night', 'hero', 'analyst'].includes(draft.design) ? background(palette.accent) : []),
-    line({ position: 'absolute', top: 42, left: 56, fontSize: 20, letterSpacing: 4, color: palette.muted }, `FPL INSIGHTS  /  ${draft.story?.label.toUpperCase() || 'PLAYER COMPARISON'}`),
-    line({ position: 'absolute', top: 86, left: 56, right: 56, fontFamily: 'Anton', fontSize: 55, color: palette.ink }, draft.headline.toUpperCase()),
-    ...playerCards,
-    box({ position: 'absolute', left: 56, right: 56, bottom: 94, height: 230, flexDirection: 'column', justifyContent: 'space-between', backgroundColor: palette.panel, padding: 16, borderTop: `4px solid ${palette.accent}` }, draft.stats.slice(0, 3).map(key => box({ flex: 1, flexDirection: 'row', alignItems: 'center', borderTop: `1px solid ${withAlpha(palette.ink, 0.14)}` }, [
-      line({ width: 250, fontSize: 16, color: palette.muted }, instagramStatLabel(key).toUpperCase()),
-      line({ flex: 1, textAlign: 'right', fontFamily: 'Anton', fontSize: 31, color: palette.ink }, formatInstagramStat(draft.players[0]!, key)),
-      line({ width: 72, textAlign: 'center', fontSize: 16, color: palette.accent }, 'VS'),
-      line({ flex: 1, textAlign: 'left', fontFamily: 'Anton', fontSize: 31, color: palette.ink }, formatInstagramStat(draft.players[1]!, key)),
-    ]))),
-    footerStyled(palette),
-  ])
+  return box({ position: 'relative', width: 1080, height: 1080, backgroundColor: field, overflow: 'hidden' }, nodes)
 }
 
 /**
@@ -392,24 +494,22 @@ function variedComparison(draft: InstagramDraft, photos: (string | null)[]): VNo
  * cron never needs a browser.
  */
 export async function renderDailyArtwork(draft: InstagramDraft, origin: string): Promise<Uint8Array> {
-  const [{ anton, oswaldMedium, oswaldBold }, photos] = await Promise.all([
+  const [{ anton, oswaldMedium, oswaldBold }, photos, crests] = await Promise.all([
     loadFonts(),
     Promise.all(draft.players.map(player => draft.design === 'daily'
       ? fadedPhoto(player.photoUrl, draft.players.length > 1 ? 452 : 540, origin)
       : imageData(player.photoUrl))),
+    Promise.all(draft.players.map(player => draft.design === 'daily' ? null : imageData(player.crestUrl))),
   ])
-  const tree = draft.players.length > 1 ? variedComparison(draft, photos) : variedSpotlight(draft, photos[0] ?? null)
-  const svg = await satori(tree as never, {
-    width: 1080,
-    height: 1080,
-    embedFont: true,
-    fonts: [
-      { name: 'Anton', data: anton, weight: 400, style: 'normal' },
-      { name: 'Oswald', data: oswaldMedium, weight: 400, style: 'normal' },
-      { name: 'Oswald', data: oswaldMedium, weight: 500, style: 'normal' },
-      { name: 'Oswald', data: oswaldBold, weight: 700, style: 'normal' },
-    ],
-  })
+  const fonts: Font[] = [
+    { name: 'Anton', data: anton, weight: 400, style: 'normal' },
+    { name: 'Oswald', data: oswaldMedium, weight: 400, style: 'normal' },
+    { name: 'Oswald', data: oswaldMedium, weight: 500, style: 'normal' },
+    { name: 'Oswald', data: oswaldBold, weight: 700, style: 'normal' },
+  ]
+  const tree = draft.design !== 'daily' ? await composeDaily(draft, photos, crests, fonts)
+    : draft.players.length > 1 ? comparison(draft, photos) : spotlight(draft, photos[0] ?? null)
+  const svg = await satori(tree as never, { width: 1080, height: 1080, embedFont: true, fonts })
   await ensureResvg(origin)
   const resvg = new Resvg(svg, { fitTo: { mode: 'original' }, background: BG, font: { loadSystemFonts: false, defaultFontFamily: 'Oswald' } })
   return resvg.render().asPng()
